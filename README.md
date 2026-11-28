@@ -2,6 +2,13 @@
 
 A lightweight, offline-capable toolkit built on [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) for creating, editing, and viewing BPMN 2.0 diagrams with external URL attachments.
 
+## Live Demo
+
+The project is deployed on GitHub Pages and can be tried directly in the browser:
+
+- **Editor (latest release):** https://guili244540.github.io/letstryhub/
+- **Sample viewer:** https://guili244540.github.io/letstryhub/bpmnSample.html
+
 ## Key Features
 
 | Feature | Description | 
