@@ -117,7 +117,12 @@ assertValidXml('diagram/sample.bpmn', diagramXml);
 // they stay single self-contained files (src/flowchart.svg is the
 // single source; the Vite pages import it via ?raw too).
 const faviconDataUri = 'data:image/svg+xml;base64,' +
-  readText(join(root, 'src', 'flowchart.svg')).trim().toString('base64');
+  Buffer.from(readText(join(root, 'src', 'flowchart.svg')).trim()).toString('base64');
+// Raw SVG in the href attribute would break out of the tag and leak markup
+// into the page; the data URI must be pure base64.
+if (faviconDataUri.includes('<')) {
+  throw new Error('favicon data URI is not base64-encoded (contains raw markup)');
+}
 
 // A bare import (an npm package like "bpmn-js/...") inside a module that
 // gets inlined would be silently dropped by toPlainModule and break at
