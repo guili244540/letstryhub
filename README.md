@@ -1,15 +1,6 @@
 # BPMN Editor and Viewer with links and additional properties
 
-A lightweight, offline-capable toolkit built on [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) for creating, editing, and viewing BPMN 2.0 diagrams with external URL attachments.
-
-> **Transition in progress:** a DMN editor/viewer based on
-> [dmn-js](https://github.com/bpmn-io/dmn-js) (the library behind
-> https://demo.bpmn.io/dmn) is being added under `dmn/`, with the same
-> toolbar as the BPMN editor (clean, open, save, save as, export page,
-> download standalone editor) but **without** element-level features — no
-> links, comments, popups, markers, zoom strip or properties panel. The
-> plan lives in [EVOLUTION.md](EVOLUTION.md); until it completes, `dmn/`
-> holds only the sample diagram `dmn/diagram/sample.dmn`.
+A lightweight, offline-capable toolkit built on [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) for creating, editing, and viewing BPMN 2.0 diagrams with external URL attachments, plus a parallel toolbar-only DMN editor/viewer built on [dmn-js](https://github.com/bpmn-io/dmn-js) under `dmn/` (clean, open, save, save as, export page, download standalone editor — no element-level features: no links, comments, popups, markers, zoom strip or properties panel). The DMN toolkit landed via [archive/EVOLUTION261205.md](archive/EVOLUTION261205.md).
 
 ## Live Demo
 
@@ -94,10 +85,24 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 │       ├── *.css               
 │       └── LICENSE-*          # upstream license texts
 ├── bpmn/diagram/sample.bpmn        # Sample diagram (placeholders, one demo link)
-├── dmn/diagram/sample.dmn     # DMN sample diagram (toolbar-only DMN editor plan in
-│                              #   EVOLUTION.md; dmn/src, dmn/page appear as slices land)
+├── dmn/                       # DMN toolkit on dmn-js (toolbar-only, see
+│   │                          #   archive/EVOLUTION261205.md)
+│   ├── diagram/sample.dmn     # DMN sample diagram (single source, embedded into
+│   │                          #   the pages by npm run inline-lib)
+│   ├── src/
+│   │   ├── dmn-modeler.js     # Vite editor: the six toolbar actions
+│   │   ├── dmn-viewer.js      # Vite read-only viewer (NavigatedViewer)
+│   │   └── dmn-export.js      # DMN wrapper around bpmn/src/export-template.js,
+│   │                          #   embedding the vendored dmn-js viewer lib
+│   └── page/
+│       ├── dmnEditorOnLine.html  # Light editor (source; loads lib/ at runtime)
+│       ├── dmnEditor.html        # Standalone editor (generated, do not hand-edit)
+│       ├── dmnSample.html        # Read-only sample viewer (generated)
+│       └── lib/                  # Vendored dmn-js 18.1.0 + licenses
 ├── index.html                 # Vite app: same editor, served by npm run dev
 ├── viewer.html                # Vite app: read-only viewer
+├── dmn.html                   # Vite app: DMN editor, served by npm run dev
+├── dmn-viewer.html            # Vite app: DMN read-only viewer
 ├── bpmn/src/                       # App sources (Vite)
 │   ├── modeler.js / viewer.js
 │   ├── links.js               # ehub attribute helpers + markers 
@@ -129,9 +134,9 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 
 | Command | Action | 
 | ----- | ----- | 
-| `npm run dev` | Starts Vite dev server for `index.html` and `viewer.html`. | 
+| `npm run dev` | Starts Vite dev server for `index.html`, `viewer.html`, `dmn.html` and `dmn-viewer.html`. | 
 | `npm run build` | Bundles the Vite app into `dist/` for production deployment. | 
-| `npm run inline-lib` | Syncs shared code from `bpmn/src/` into standalone pages under `bpmn/page/`. | 
+| `npm run inline-lib` | Syncs shared code from `bpmn/src/` into the standalone pages under `bpmn/page/` and `dmn/page/`. | 
 | `npm run check:pages` | Verifies that all standalone pages are in sync with `bpmn/src/` modules. | 
 | `npm run build:extras` | Rebuilds vendored standalone bundles in `bpmn/page/lib/`. | 
 
@@ -153,11 +158,11 @@ To prevent code duplication between the Vite application and standalone HTML pag
   export template's `modules` parameter — into every exported viewer
   page.
 - `npm run build` propagates them into `dist/` (Vite bundles the imports
-  natively) and additionally copies `bpmn/page/bpmnEditor.html` there —
-  twice, as `bpmnEditor.html` and an extensionless `bpmnEditor` twin —
-  so the built site can serve the one-click "Download standalone
-  editor" button on plain file servers too (see the `dist/` folder
-  section above).
+  natively) and additionally copies `bpmn/page/bpmnEditor.html` and
+  `dmn/page/dmnEditor.html` there — each twice, with and without the
+  `.html` suffix — so the built site can serve the one-click "Download
+  standalone editor" buttons on plain file servers too (see the `dist/`
+  folder section above).
 - `npm run check:pages` guards the invariant and fails on drift.
 
 Concretely: changing the color of the comment popup — or any other
@@ -197,11 +202,13 @@ Upgrades only happen when this project decides to perform one.
 
 ## Changelog
 
-- **[EVOLUTION.md](EVOLUTION.md) — DMN editor/viewer on dmn-js, in progress**
-  (planned surfaces: `dmn.html`/`dmn-viewer.html` in the Vite app,
-  `dmn/page/dmnEditorOnLine.html` → generated `dmnEditor.html`,
-  `dmnSample.html`; toolbar only — clean/open/save/save-as/export/download —
-  no links, comments, popups, markers, zoom or properties panel).
+- **[archive/EVOLUTION261205.md](archive/EVOLUTION261205.md) — DMN editor/viewer on dmn-js, complete**
+  (`dmn.html`/`dmn-viewer.html` in the Vite app, `dmn/src/` sources,
+  `dmn/page/dmnEditorOnLine.html` → generated `dmnEditor.html` and
+  `dmnSample.html`, vendored dmn-js 18.1.0 in `dmn/page/lib/`; toolbar only —
+  clean/open/save/save-as/export/download — no links, comments, popups,
+  markers, zoom or properties panel; shares `bpmn/src/export-template.js`
+  and `bpmn/src/page-style.js` with the BPMN surfaces).
 - **[archive/EVOLUTION261031_2.md](archive/EVOLUTION261031_2.md) — wire the "Clean
   diagram" and "Save BPMN as" toolbar buttons** .
 - **[archive/EVOLUTION261031.md](archive/EVOLUTION261031.md) — icon toolbar for the editor

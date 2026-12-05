@@ -43,8 +43,27 @@ cover the components below.
 - License: Apache License 2.0
 - Copyright (c) Google LLC
 
+## dmn-js (vendored in `dmn/page/lib/`)
+
+- Homepage: https://github.com/bpmn-io/dmn-js
+- Copyright (c) 2014-present Camunda Services GmbH
+- License: bpmn.io license — MIT-style terms plus the following condition:
+  the "bpmn.io" watermark displayed as part of rendered diagrams (bottom-right
+  of the canvas) must not be removed, changed, or visually obscured.
+- Full text: `dmn/page/lib/LICENSE-dmn-js`
+
+## diagram-js (CSS vendored in `dmn/page/lib/` as well; bundled from npm in the Vite build)
+
+- Same terms as listed above — `dmn/page/lib/LICENSE-diagram-js`
+
+## dmn-font (vendored in `dmn/page/lib/dmn-font/css/dmn-embedded.css`)
+
+- Homepage: https://github.com/bpmn-io/dmn-font
+- License: SIL Open Font License 1.1 (font embedded as base64 data URIs
+  inside the CSS file) — `dmn/page/lib/LICENSE-dmn-font`
+
 ## npm dependencies (`node_modules/`, not distributed)
 
-bpmn-js, diagram-js and bpmn-moddle are installed via npm for the Vite build.
-Their licenses are the same as listed above and apply to the built output in
-`dist/` accordingly.
+bpmn-js, diagram-js, bpmn-moddle and dmn-js (with its dmn-js-* sub-packages)
+are installed via npm for the Vite build. Their licenses are the same as
+listed above and apply to the built output in `dist/` accordingly.

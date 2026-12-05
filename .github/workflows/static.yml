@@ -49,6 +49,11 @@ jobs:
           cp -r bpmn/page/lib site/lib
           cp bpmn/page/bpmnEditor.html site/bpmnEditor.html
           cp bpmn/page/bpmnSample.html site/bpmnSample.html
+          mkdir -p site/dmn
+          cp dmn/page/dmnEditorOnLine.html site/dmn/index.html
+          cp -r dmn/page/lib site/dmn/lib
+          cp dmn/page/dmnEditor.html site/dmn/dmnEditor.html
+          cp dmn/page/dmnSample.html site/dmn/dmnSample.html
       - name: Checkout development
         uses: actions/checkout@v5
         with:
@@ -61,6 +66,11 @@ jobs:
           cp -r dev-branch/bpmn/page/lib site/dev/lib
           cp dev-branch/bpmn/page/bpmnEditor.html site/dev/bpmnEditor.html
           cp dev-branch/bpmn/page/bpmnSample.html site/dev/bpmnSample.html
+          mkdir -p site/dev/dmn
+          cp dev-branch/dmn/page/dmnEditorOnLine.html site/dev/dmn/index.html
+          cp -r dev-branch/dmn/page/lib site/dev/dmn/lib
+          cp dev-branch/dmn/page/dmnEditor.html site/dev/dmn/dmnEditor.html
+          cp dev-branch/dmn/page/dmnSample.html site/dev/dmn/dmnSample.html
       - name: Checkout experimental
         uses: actions/checkout@v5
         with:
@@ -73,6 +83,11 @@ jobs:
           cp -r exp-branch/bpmn/page/lib site/exp/lib
           cp exp-branch/bpmn/page/bpmnEditor.html site/exp/bpmnEditor.html
           cp exp-branch/bpmn/page/bpmnSample.html site/exp/bpmnSample.html
+          mkdir -p site/exp/dmn
+          cp exp-branch/dmn/page/dmnEditorOnLine.html site/exp/dmn/index.html
+          cp -r exp-branch/dmn/page/lib site/exp/dmn/lib
+          cp exp-branch/dmn/page/dmnEditor.html site/exp/dmn/dmnEditor.html
+          cp exp-branch/dmn/page/dmnSample.html site/exp/dmn/dmnSample.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

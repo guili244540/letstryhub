@@ -43,8 +43,7 @@ export function buildStandalonePage({ title, xml }) {
     favicon: 'data:image/svg+xml;base64,' + btoa(faviconSvg),
     lib: {
       js: viewerJs,
-      diagramCss: diagramJsCss,
-      bpmnCss: bpmnJsCss
+      css: [diagramJsCss, bpmnJsCss]
     }
   });
 }

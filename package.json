@@ -15,7 +15,8 @@
   "dependencies": {
     "bpmn-js": "^18.31.0",
     "bpmn-js-color-picker": "^0.7.2",
-    "bpmn-js-create-append-anything": "^2.1.0"
+    "bpmn-js-create-append-anything": "^2.1.0",
+    "dmn-js": "18.1.0"
   },
   "devDependencies": {
     "fast-xml-parser": "^5.11.2",

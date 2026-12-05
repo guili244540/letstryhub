@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en" data-canvas-border>
+<head>
+    <meta charset="UTF-8">
+    <title>DMN Editor</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgaGVpZ2h0PSIyNHB4IiB3aWR0aD0iMjRweCIgZmlsbD0iIzBkNDdhMSI+PHBhdGggZD0iTTE1LDIwVjE4SDExVjEzSDl2MkgyVjlIOXYyaDJWNmg0VjRoN3Y2SDE1VjhIMTN2OGgyVjE0aDd2NkgxNVptMi0yaDNWMTZIMTd2MlpNNCwxM0g3VjExSDR2MlpNMTcsOGgzVjZIMTdWOFptMCwxMFYxNnYyWk03LDEzVjExdjJaTTE3LDhWNlY4WiIvPjwvc3ZnPg==">
+    <!--
+      Light variant: the dmn-js library and styles are loaded from lib/
+      next to this page, so this file stays small. It works offline via
+      file:// as long as the lib/ folder travels with it. The "Export page"
+      button needs to fetch lib/ files, which browsers only allow when the
+      page is served over HTTP; on file:// it shows a message instead.
+
+      scripts/inline-lib.mjs generates the fully standalone dmn/page/dmnEditor.html
+      from this file (assets inlined, viewer library embedded as a JSON blob
+      so the export button works anywhere). Edit this file, not that one.
+    -->
+
+    <!-- Export template: injected from bpmn/src/export-template.js by
+         scripts/inline-lib.mjs (single source shared with the BPMN pages and
+         the Vite apps) -->
+    <script id="export-template">
+// Single source of truth for the standalone viewer page template.
+//
+// Used by:
+//   - bpmn/src/export-page.js (Vite BPMN editor, lib imported at build time)
+//   - dmn/src/dmn-export.js (Vite DMN editor, dmn-js lib imported at build time)
+//   - bpmn/page/bpmnEditorOnLine.html / bpmn/page/bpmnEditor.html (standalone editor,
+//     lib from the #viewer-lib blob or fetched from lib/)
+//   - scripts/inline-lib.mjs (generates bpmn/page/bpmnSample.html and dmn/page/dmnSample.html)
+//
+// The file is deliberately dependency-free: it has no imports, so it can run
+// as a plain ES module (Node, Vite) and can be inlined verbatim into the
+// editor pages by scripts/inline-lib.mjs. For that reason it must never
+// contain the closing-tag sequence of a script or style element anywhere,
+// not even inside a string or a comment: the HTML parser would end the host
+// page's script block early. Hence the split "<" + "/script" forms below.
+//
+// BPMN is the default flavor: callers that omit `options` get exactly the
+// historical BPMN viewer page. DMN callers pass options ({ viewerCtor:
+// 'DmnJS', dataId: 'dmn-data', kind: 'DMN', setup, onImported }) and their own
+// lib/modules, so the same template serves both diagram types.
+
+function buildStandaloneViewerPage({ title, xml, lib, modules, favicon, options = {} }) {
+  const viewerCtor = options.viewerCtor || 'BpmnJS';
+  const dataId = options.dataId || 'bpmn-data';
+  const kind = options.kind || 'BPMN';
+
+  // Assembled at runtime, never written literally: see the header comment.
+  const SCRIPT_CLOSE = '<' + '/script';
+  const STYLE_CLOSE = '<' + '/style';
+  const embeddables = [
+    ['title', title],
+    ['diagram XML', xml],
+    ['viewer library', lib.js],
+    ...lib.css.map((css, i) => [`stylesheet ${i + 1}`, css]),
+    ...Object.entries(modules).map(([name, content]) => [`${name} module`, content])
+  ];
+  for (const [name, content] of embeddables) {
+    if (String(content).includes(SCRIPT_CLOSE) || String(content).includes(STYLE_CLOSE)) {
+      throw new Error(`${name} contains a closing tag and cannot be embedded`);
+    }
+  }
+
+  const S = '<' + 'script';
+
+  const faviconLink = favicon
+    ? `    <link rel="icon" type="image/svg+xml" href="${favicon}">\n`
+    : '';
+
+  const styleTags = lib.css.map((css) => `    <style>${css}</style>`).join('\n');
+  const moduleTags = Object.values(modules)
+    .map((content) => `\n    ${S}>${content}\n    </${''}script>\n`)
+    .join('');
+
+  // Statements run right after the viewer is created. The BPMN default
+  // wires the shared popup/zoom/marker modules; DMN passes its own (none —
+  // toolbar-only scope, no element-level features).
+  const setup = options.setup !== undefined ? options.setup : `
+        // Page CSS, attribute helpers, canvas markers, popup DOM, the
+        // flat popup content builder and zoom controls all come from the
+        // shared modules embedded above as plain script blocks (single
+        // sources under bpmn/src/, forwarded by every caller of the template).
+        // The template inlines nothing by hand anymore.
+        setupCommentPopup(viewer.get('eventBus'), buildFlatPopupText, hasEhubContent);
+        setupZoomControls(viewer.get('canvas'), document.getElementById('canvas'));
+`;
+
+  // Statements run once importXML resolves. The BPMN default fits the
+  // viewport and refreshes the content markers; DMN fits the viewport of
+  // the active (DRD) view, which is a diagram-js instance.
+  const onImported = options.onImported !== undefined ? options.onImported : `                viewer.get('canvas').zoom('fit-viewport');
+                const canvas = viewer.get('canvas');
+                viewer.get('elementRegistry').getAll().forEach((element) => {
+                    updateContentMarkers(canvas, element);
+                });`;
+
+  const viewerScript = `
+        const viewer = new ${viewerCtor}({ container: '#canvas' });
+${setup}
+        const xml = document.getElementById('${dataId}').textContent.trim();
+        viewer.importXML(xml)
+            .then(() => {
+${onImported}
+            })
+            .catch(err => console.error('Could not display ${kind} diagram:', err));`;
+  return `<!DOCTYPE html>
+<html lang="en" data-canvas-border>
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+${faviconLink}    ${S}>${lib.js}
+    </${''}script>
+${styleTags}
+</head>
+<body>
+    <div id="canvas"></div>
+
+    <script type="text/plain" id="${dataId}">
+${xml}
+    </${''}script>
+${moduleTags}
+    ${S}>${viewerScript}
+    </${''}script>
+</body>
+</html>
+`;
+}
+    </script>
+
+    <!-- Page CSS (layout, header, toolbar buttons): injected from
+         bpmn/src/page-style.js by scripts/inline-lib.mjs (single source shared
+         with the BPMN pages, the Vite apps and the exported pages). Runs while
+         the head is still parsing, so the layout is styled before the body
+         renders. DMN is toolbar-only: no popup/links/zoom/panel module blocks. -->
+    <script id="page-style-module">
+// Single source of the shared page CSS (EVOLUTION.md, slice 3): the app
+// shell (layout, header, toolbar buttons), the properties panel, the zoom
+// strip, the link/comment cursor and halo rules, and the palette override.
+//
+// The styles are owned by this module and injected at runtime as a
+// <style id="page-style"> element, so no surface carries a hand-maintained
+// copy: the Vite app imports this module, the standalone editor pages
+// receive it verbatim in the #page-style-module marker block refilled by
+// bpmn/scripts/inline-lib.mjs, and every page exported by the template embeds
+// the same plain module.
+//
+// The file is deliberately dependency-free (no imports, no Vite-specific
+// syntax) and must never contain the closing-tag sequence of a script or
+// style element anywhere, not even inside a comment or string: it runs
+// both as an ES module and as a plain inlined script block.
+//
+// One per-surface difference is preserved on purpose (slice 1, lesson 3:
+// parameterize, do not unify silently): only the standalone editor pages
+// and the exported viewer pages draw a 1px border around the canvas; the
+// Vite app never did. The border is requested via the data-canvas-border
+// attribute on the <html> element, so the module can inject the style
+// while the page head is still parsing (no unstyled flash) and still stay
+// a verbatim single source on every surface.
+
+const PAGE_STYLE_ID = 'page-style';
+
+const PAGE_STYLE_CSS = `
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+#status {
+  color: #666;
+  font-size: 0.85rem;
+}
+
+/* Toolbar buttons next to the title. */
+header button {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #c9c9c9;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Icon-only toolbar buttons: tooltip + aria-label carry the label. */
+header button.icon-only {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+header button.icon-only svg {
+  width: 16px;
+  height: 16px;
+}
+
+header button.icon-only[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background: #333;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 30;
+}
+
+header button.icon-only[data-tooltip]:hover::after,
+header button.icon-only[data-tooltip]:focus-visible::after {
+  opacity: 1;
+}
+
+header button:hover {
+  background: #f2f2f2;
+  border-color: #aaa;
+}
+
+header button:focus-visible {
+  outline: 2px solid #7aa5e0;
+  outline-offset: 1px;
+}
+
+header button:active {
+  background: #e6e6e6;
+}
+
+#save {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
+}
+
+#save:hover {
+  background: #1666d0;
+  border-color: #1666d0;
+}
+
+#save:active {
+  background: #1257b8;
+}
+
+#export {
+  background: #f4f9ee;
+  border-color: #a8d08d;
+  color: #2f6b1f;
+}
+
+#export:hover {
+  background: #e8f3dd;
+  border-color: #86bd63;
+}
+
+#export:active {
+  background: #d8ecbe;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* The standalone editor pages and the exported viewer pages additionally
+   set data-canvas-border on <html>, which adds the border rule below.
+   Exported pages are plain body > canvas; there the flex column on body
+   plus flex:1 on the canvas fill the viewport, replacing the explicit
+   height: 100% their old copy carried. */
+#canvas {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+#properties-panel {
+  width: 280px;
+  border-left: 1px solid #ddd;
+  padding: 1rem 1rem 1.5rem;
+  background: #fafbfc;
+  overflow-y: auto;
+}
+
+#properties-panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #556;
+  border-bottom: 1px solid #e2e4e8;
+  padding-bottom: 0.5rem;
+}
+
+#properties-panel p {
+  margin: 0;
+  color: #888;
+  font-size: 0.85rem;
+}
+
+#properties-panel label {
+  display: block;
+  margin: 0.9rem 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #445;
+}
+
+#properties-panel input,
+#properties-panel textarea {
+  margin-bottom: 0.25rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #ccd0d6;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #222;
+}
+
+#properties-panel input:focus,
+#properties-panel textarea:focus {
+  outline: none;
+  border-color: #7aa5e0;
+  box-shadow: 0 0 0 2px rgba(122, 165, 224, 0.25);
+}
+
+#properties-panel textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+#properties-panel h4 {
+  margin: 1.25rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #556;
+  border-bottom: 1px solid #e2e4e8;
+  padding-bottom: 0.35rem;
+}
+
+#properties-panel h4 + label {
+  margin-top: 0.6rem;
+}
+
+#toggle-panel.active {
+  background: #dce8ff;
+  border-color: #7aa5e0;
+  color: #1a56b0;
+}
+
+#toggle-panel.active svg {
+  stroke-width: 2;
+}
+
+/* Zoom control strip, bottom-right of the canvas, above the bpmn.io watermark. */
+.zoom-controls {
+  position: absolute;
+  right: 15px;
+  bottom: 80px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  z-index: 20;
+}
+
+.zoom-controls button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: #fff;
+  color: #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.zoom-controls button + button {
+  border-top: 1px solid #e8e8e8;
+}
+
+.zoom-controls button:hover {
+  background: #f2f2f2;
+}
+
+.zoom-controls svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Elements with clickable popup content (link, comment or another
+   ehub property) get a pointer cursor.
+   Must out-specify diagram-js's ".djs-element .djs-hit-* { cursor: move }". */
+.djs-element.has-link .djs-hit-stroke,
+.djs-element.has-link .djs-hit-click-stroke,
+.djs-element.has-link .djs-hit-all,
+.djs-element.has-comment .djs-hit-stroke,
+.djs-element.has-comment .djs-hit-click-stroke,
+.djs-element.has-comment .djs-hit-all {
+  cursor: pointer;
+}
+
+/* Elements carrying a link or a comment get a soft colored halo so they are
+   recognizable without hovering: royal blue = link, amber = comment,
+   violet = both. The glow is purely additive: the element's own stroke and
+   fill colors (default or set via the color picker) are untouched. */
+.djs-element.has-link .djs-visual {
+  filter: drop-shadow(0 0 4px rgba(65, 105, 225, 0.9));
+}
+
+.djs-element.has-comment .djs-visual {
+  filter: drop-shadow(0 0 4px rgba(204, 122, 0, 0.9));
+}
+
+.djs-element.has-link.has-comment .djs-visual {
+  filter: drop-shadow(0 0 4px rgba(123, 79, 184, 0.9));
+}
+`;
+
+const CANVAS_BORDER_CSS = `
+#canvas {
+  border: 1px solid #ddd;
+}
+`;
+
+/* Keep the modeling palette (tool column, top-left) fully visible
+   instead of the default fade-in on hover. Harmless on viewer-only
+   surfaces, which have no palette. */
+const PALETTE_CSS = `
+.djs-palette,
+.djs-palette .group,
+.djs-palette .entry {
+  opacity: 1 !important;
+}
+`;
+
+// Idempotent: creates the <style> element once, reuses and rewrites it
+// afterwards, so a second call with different options stays correct.
+function ensurePageStyle({ canvasBorder } = {}) {
+  if (canvasBorder === undefined) {
+    canvasBorder = document.documentElement.hasAttribute('data-canvas-border');
+  }
+  const css = PAGE_STYLE_CSS + (canvasBorder ? CANVAS_BORDER_CSS : '') + PALETTE_CSS;
+  let style = document.getElementById(PAGE_STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = PAGE_STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = css;
+  return style;
+}
+
+// Self-executing on every surface: the Vite app imports this module, and
+// the standalone/exported pages run it as an inlined plain script block
+// while the head is still parsing, so the layout is in place before the
+// body renders.
+ensurePageStyle();
+    </script>
+
+    <!-- Modeler bundle: DRD + decision table + literal expression views -->
+    <script src="lib/dmn-modeler.development.js"></script>
+
+    <!-- Stylesheets required by the dmn-js views:
+         diagram-js.css styles outlines, palette, context pad, popups;
+         the dmn-js-*.css files style the DRD, table, literal expression
+         and boxed expression views plus their controls -->
+    <link rel="stylesheet" href="lib/diagram-js.css">
+    <link rel="stylesheet" href="lib/dmn-js-shared.css">
+    <link rel="stylesheet" href="lib/dmn-js-drd.css">
+    <link rel="stylesheet" href="lib/dmn-js-decision-table.css">
+    <link rel="stylesheet" href="lib/dmn-js-decision-table-controls.css">
+    <link rel="stylesheet" href="lib/dmn-js-literal-expression.css">
+    <link rel="stylesheet" href="lib/dmn-js-boxed-expression.css">
+    <link rel="stylesheet" href="lib/dmn-js-boxed-expression-controls.css">
+    <!-- Font used by the DRD and control icons (embedded as base64) -->
+    <link rel="stylesheet" href="lib/dmn-font/css/dmn-embedded.css">
+
+</head>
+<body>
+    <header>
+        <h1>DMN Editor</h1>
+        <input type="file" id="open-file" accept=".dmn,.xml" hidden>
+        <button id="clean" class="icon-only" aria-label="Clean diagram" title="Clean diagram" data-tooltip="Clean diagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 10.5 22 2"/><path d="M14.734 13.841a2 2 0 00-.314-2.42L12.58 9.58a2 2 0 00-2.421-.314l-7.657 4.461A1 1 0 002.3 15.3l6.403 6.403a1 1 0 001.571-.204z"/><path d="m5 18 2-2"/><path d="m7.699 10.7 5.602 5.601"/></svg></button>
+        <button id="open" class="icon-only" aria-label="Open DMN" title="Open DMN" data-tooltip="Open DMN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></button>
+        <button id="save" class="icon-only" aria-label="Save DMN" title="Save DMN" data-tooltip="Save DMN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg></button>
+        <button id="save-as" class="icon-only" aria-label="Save DMN as" title="Save DMN as" data-tooltip="Save DMN as"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.33 13H8a1 1 0 00-1 1v7"/><path d="M14.363 17.634a2 2 0 00-.506.854l-.837 2.87a.5.5 0 00.62.62l2.87-.837a2 2 0 00.854-.506l4.013-4.009a1 1 0 10-3.004-3.004z"/><path d="M7 3v4a1 1 0 001 1h7"/><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h10.2a2 2 0 011.4.6l3.8 3.8a2 2 0 01.6 1.4v.3"/></svg></button>
+        <button id="export" class="icon-only" aria-label="Export page" title="Export page" data-tooltip="Export page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></button>
+        <button id="download-standalone" class="icon-only" aria-label="Download standalone editor" title="Download standalone editor" data-tooltip="Download standalone editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v8"/><path d="m16 6-4 4-4-4"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 18h.01"/><path d="M10 18h.01"/></svg></button>
+        <span id="status"></span>
+    </header>
+    <main>
+        <div id="canvas"></div>
+    </main>
+
+    <!-- Diagram XML (single source: dmn/diagram/sample.dmn) -->
+    <script type="text/plain" id="dmn-data">
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:biodi="http://bpmn.io/schema/dmn/biodi/2.0" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" id="EvaluateRepairFeasibility" name="Evaluate Repair Feasibility" namespace="http://camunda.org/schema/1.0/dmn" exporter="dmn-js (https://demo.bpmn.io/dmn)" exporterVersion="18.0.2">
+  <decision id="decision_16drah0" name="Evaluate Repair Feasibility">
+    <informationRequirement id="InformationRequirement_14uztb3">
+      <requiredInput href="#InputData_0i1mrhp" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_11gzxtu">
+      <requiredInput href="#InputData_1alnctz" />
+    </informationRequirement>
+    <decisionTable id="decisionTable_1lcnomh" hitPolicy="FIRST" biodi:annotationsWidth="650">
+      <input id="input1" label="Damage Nature" biodi:width="438">
+        <inputExpression id="inputExpression1" typeRef="string">
+          <text>damageNature</text>
+        </inputExpression>
+        <inputValues id="UnaryTests_1joctts">
+          <text>"tire","object stuck","battery","engine failure","oil level","overheat"</text>
+        </inputValues>
+      </input>
+      <input id="InputClause_0j2t5id" label="Severity" biodi:width="192">
+        <inputExpression id="LiteralExpression_1jfv7gh" typeRef="string">
+          <text>severity</text>
+        </inputExpression>
+        <inputValues id="UnaryTests_0lvlpya">
+          <text>"LOW","MEDIUM","HIGH"</text>
+        </inputValues>
+      </input>
+      <output id="output1" label="Is this fixable on site by the driver" name="isDriverFixable" typeRef="boolean" biodi:width="192" />
+      <rule id="DecisionRule_1pk89rl">
+        <description>Install the spare wheel</description>
+        <inputEntry id="UnaryTests_04d89j7">
+          <text>"tire"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0eb8efv">
+          <text>"LOW","MEDIUM","HIGH"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_05phqra">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_0xjiw7b">
+        <description>Remove object causing problem</description>
+        <inputEntry id="UnaryTests_11psl1f">
+          <text>"object stuck"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1u9yj0n">
+          <text>"LOW","MEDIUM"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_0benmfa">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1hu5g6q">
+        <description>Top up the oil</description>
+        <inputEntry id="UnaryTests_06pyrk5">
+          <text>"oil level"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_066d4aj">
+          <text>"LOW","MEDIUM"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_18fpxlc">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1yn7k7k">
+        <description>Overheating due to spirited driving. Wait for the engine to cool down.</description>
+        <inputEntry id="UnaryTests_1xmhpod">
+          <text>"overheat"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0pufuxb">
+          <text>"LOW"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_06l1o7a">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1pfc47t">
+        <inputEntry id="UnaryTests_17dy0qb">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0tedgis">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_1tzagzq">
+          <text>false</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <inputData id="InputData_0i1mrhp" name="damageNature">
+    <variable id="InformationItem_13d5ncm" name="damageNature" typeRef="string" />
+  </inputData>
+  <inputData id="InputData_1alnctz" name="severity">
+    <variable id="InformationItem_1jssesz" name="severity" typeRef="string" />
+  </inputData>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_0le15jb">
+      <dmndi:DMNShape id="DMNShape_02tbs1b" dmnElementRef="decision_16drah0">
+        <dc:Bounds height="80" width="180" x="380" y="120" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_1rqurtj" dmnElementRef="InputData_0i1mrhp">
+        <dc:Bounds height="45" width="125" x="189" y="77" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_0ki6z5u" dmnElementRef="InputData_1alnctz">
+        <dc:Bounds height="45" width="125" x="188" y="168" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_08t3gsm" dmnElementRef="InformationRequirement_14uztb3">
+        <di:waypoint x="314" y="100" />
+        <di:waypoint x="360" y="147" />
+        <di:waypoint x="380" y="147" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_0qbx7xf" dmnElementRef="InformationRequirement_11gzxtu">
+        <di:waypoint x="313" y="191" />
+        <di:waypoint x="360" y="173" />
+        <di:waypoint x="380" y="173" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
+    </script>
+
+    <script>
+        const modeler = new DmnJS({
+            container: '#canvas'
+        });
+
+        const statusEl = document.getElementById('status');
+
+        async function openDiagram(xml) {
+            try {
+                await modeler.importXML(xml);
+                statusEl.textContent = 'Diagram loaded.';
+            } catch (err) {
+                statusEl.textContent = 'Failed to load diagram: ' + err.message;
+                console.error(err);
+            }
+        }
+
+        document.getElementById('open').addEventListener('click', () => {
+            document.getElementById('open-file').click();
+        });
+
+        document.getElementById('open-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            file.text().then(openDiagram);
+            e.target.value = '';
+        });
+
+        var EMPTY_DIAGRAM_XML = '<?xml version="1.0" encoding="UTF-8"?>' +
+            '<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" ' +
+            'xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" ' +
+            'xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" ' +
+            'xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" ' +
+            'id="Definitions_Empty" name="Empty" namespace="http://camunda.org/schema/1.0/dmn">' +
+            '<dmndi:DMNDI><dmndi:DMNDiagram id="DMNDiagram_Empty" /></dmndi:DMNDI>' +
+            '</definitions>';
+
+        function timestampName(prefix) {
+            var now = new Date();
+            var pad = function (n) { return String(n).padStart(2, '0'); };
+            return prefix + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate())
+                 + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+        }
+
+        function downloadXml(xml, fileName) {
+            const blob = new Blob([ xml ], { type: 'application/xml' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName + '.dmn';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        document.getElementById('save').addEventListener('click', async () => {
+            try {
+                const { xml } = await modeler.saveXML({ format: true });
+                const fileName = timestampName('DmnSource');
+                downloadXml(xml, fileName);
+                statusEl.textContent = `Saved ${fileName}.dmn.`;
+            } catch (err) {
+                statusEl.textContent = 'Failed to save: ' + err.message;
+            }
+        });
+
+        document.getElementById('clean').addEventListener('click', () => {
+            if (!window.confirm('Clean the diagram? All current content will be lost.')) {
+                statusEl.textContent = 'Clean cancelled.';
+                return;
+            }
+            openDiagram(EMPTY_DIAGRAM_XML);
+        });
+
+        document.getElementById('save-as').addEventListener('click', async () => {
+            try {
+                const { xml } = await modeler.saveXML({ format: true });
+                if (window.showSaveFilePicker) {
+                    var handle;
+                    try {
+                        handle = await window.showSaveFilePicker({
+                            suggestedName: `${timestampName('DmnSource')}.dmn`,
+                            types: [
+                                {
+                                    description: 'DMN file',
+                                    accept: { 'application/xml': ['.dmn', '.xml'] }
+                                }
+                            ]
+                        });
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') {
+                            statusEl.textContent = 'Save-as cancelled.';
+                            return;
+                        }
+                        throw err;
+                    }
+                    const writable = await handle.createWritable();
+                    await writable.write(xml);
+                    await writable.close();
+                    statusEl.textContent = `Saved ${handle.name}.`;
+                    return;
+                }
+                var name = window.prompt('Save DMN as', timestampName('DmnSource'));
+                if (!name) {
+                    statusEl.textContent = 'Save-as cancelled.';
+                    return;
+                }
+                downloadXml(xml, name.replace(/\.dmn$/, ''));
+                statusEl.textContent = `Saved ${name.replace(/\.dmn$/, '')}.dmn.`;
+            } catch (err) {
+                statusEl.textContent = 'Failed to save: ' + err.message;
+            }
+        });
+
+        // --- Export as standalone viewer page ----------------------------
+
+        // Builds a page functionally identical to dmnSample.html: the current
+        // diagram is embedded, the dmn-js viewer library and styles included,
+        // so the exported page is fully standalone.
+        //
+        // In dmnEditor.html the libraries come from a JSON blob injected at
+        // build time by scripts/inline-lib.mjs. This page does not carry the
+        // blob (it keeps the page light), so it fetches the vendored files
+        // from lib/ instead. That works whenever the page is served over
+        // HTTP(S) from the same origin. When opened via file://, browsers
+        // block these fetches (CORS), so a friendly message is shown and the
+        // user is directed to the standalone page.
+        let viewerLibPromise = null;
+
+        function loadViewerLib() {
+            const libEl = document.getElementById('viewer-lib');
+            if (libEl) {
+                return Promise.resolve(JSON.parse(libEl.textContent));
+            }
+            if (location.protocol === 'file:') {
+                return Promise.reject(new Error(
+                    'export is not available when this page is opened directly from the file ' +
+                    'system, because the viewer library cannot be loaded there. ' +
+                    'Serve the page over HTTP (for example: npx serve page) or use the ' +
+                    'standalone dmn/page/dmnEditor.html, which works offline via file://.'));
+            }
+            if (!viewerLibPromise) {
+                const files = [
+                    'lib/dmn-navigated-viewer.development.js',
+                    'lib/diagram-js.css',
+                    'lib/dmn-js-shared.css',
+                    'lib/dmn-js-drd.css',
+                    'lib/dmn-js-decision-table.css',
+                    'lib/dmn-js-decision-table-controls.css',
+                    'lib/dmn-js-literal-expression.css',
+                    'lib/dmn-js-boxed-expression.css',
+                    'lib/dmn-js-boxed-expression-controls.css',
+                    'lib/dmn-font/css/dmn-embedded.css'
+                ];
+                const get = (file) => fetch(file)
+                    .then((res) => {
+                        if (!res.ok) {
+                            throw new Error('could not load ' + file + ' (HTTP ' + res.status + ')');
+                        }
+                        return res.text();
+                    });
+                viewerLibPromise = Promise.all([get(files[0]), ...files.slice(1).map(get)])
+                    .then(([js, ...css]) => ({ js, css }));
+            }
+            return viewerLibPromise;
+        }
+
+        async function buildStandalonePage(title, xml) {
+            const lib = await loadViewerLib();
+            // The template is injected into the #export-template block by
+            // scripts/inline-lib.mjs from bpmn/src/export-template.js (the same
+            // single source the Vite apps use). The shared page-style module
+            // embedded by the same script is passed along verbatim; DMN pages
+            // carry no popup/links/zoom modules (toolbar-only scope).
+            const modules = {
+                style: document.getElementById('page-style-module').textContent
+            };
+            const favicon = document.querySelector('link[rel="icon"]');
+            return buildStandaloneViewerPage({
+                title: title,
+                xml: xml,
+                modules: modules,
+                favicon: favicon ? favicon.getAttribute('href') : null,
+                lib: lib,
+                options: {
+                    viewerCtor: 'DmnJS',
+                    dataId: 'dmn-data',
+                    kind: 'DMN',
+                    setup: '',
+                    onImported: "                viewer.getActiveViewer().get('canvas').zoom('fit-viewport');"
+                }
+            });
+        }
+
+        document.getElementById('export').addEventListener('click', async () => {
+            try {
+                const { xml } = await modeler.saveXML({ format: true });
+                if (xml.includes('</script')) {
+                    throw new Error('diagram XML cannot be embedded in a page');
+                }
+                const safeName = timestampName('DmnViewer');
+                const html = await buildStandalonePage('DMN \u2013 ' + safeName, xml);
+                const blob = new Blob([html], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = safeName + '.html';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                statusEl.textContent = 'Exported ' + safeName + '.html \u2013 fully standalone, no lib/ folder needed.';
+            } catch (err) {
+                statusEl.textContent = 'Export failed: ' + err.message;
+            }
+        });
+
+        // --- Download the standalone editor --------------------------------
+        // dmnEditor.html sits next to this page (repo checkout and GitHub
+        // Pages both ship it). Offer it as a download so file:// users get
+        // the fully standalone editor in one click. On file:// the fetch is
+        // blocked by browsers, so the button just points at the file.
+        const downloadBtn = document.getElementById('download-standalone');
+
+        if (document.getElementById('viewer-lib')) {
+            // We are the generated standalone page: downloading another copy
+            // of this very page would be redundant.
+            downloadBtn.style.display = 'none';
+        } else {
+            downloadBtn.addEventListener('click', async () => {
+                if (location.protocol === 'file:') {
+                    statusEl.textContent = 'The standalone editor is the file dmnEditor.html ' +
+                        'located next to this page (in the dmn/page/ folder of the repository).';
+                    return;
+                }
+                try {
+                    const res = await fetch('dmnEditor.html');
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    const blob = new Blob([await res.text()], { type: 'text/html' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'dmnEditor.html';
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                    statusEl.textContent = 'Downloaded dmnEditor.html \u2013 fully standalone, works offline via file://.';
+                } catch (err) {
+                    statusEl.textContent = 'Download failed: ' + err.message +
+                        ' \u2013 the file is dmnEditor.html, next to this page.';
+                }
+            });
+        }
+
+        // --- Load ---------------------------------------------------------
+
+        openDiagram(document.getElementById('dmn-data').textContent.trim());
+    </script>
+</body>
+</html>
