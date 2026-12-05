@@ -2,6 +2,15 @@
 
 A lightweight, offline-capable toolkit built on [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) for creating, editing, and viewing BPMN 2.0 diagrams with external URL attachments.
 
+> **Transition in progress:** a DMN editor/viewer based on
+> [dmn-js](https://github.com/bpmn-io/dmn-js) (the library behind
+> https://demo.bpmn.io/dmn) is being added under `dmn/`, with the same
+> toolbar as the BPMN editor (clean, open, save, save as, export page,
+> download standalone editor) but **without** element-level features — no
+> links, comments, popups, markers, zoom strip or properties panel. The
+> plan lives in [EVOLUTION.md](EVOLUTION.md); until it completes, `dmn/`
+> holds only the sample diagram `dmn/diagram/sample.dmn`.
+
 ## Live Demo
 
 The project is deployed on GitHub Pages and can be tried directly in the browser:
@@ -85,6 +94,8 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 │       ├── *.css               
 │       └── LICENSE-*          # upstream license texts
 ├── bpmn/diagram/sample.bpmn        # Sample diagram (placeholders, one demo link)
+├── dmn/diagram/sample.dmn     # DMN sample diagram (toolbar-only DMN editor plan in
+│                              #   EVOLUTION.md; dmn/src, dmn/page appear as slices land)
 ├── index.html                 # Vite app: same editor, served by npm run dev
 ├── viewer.html                # Vite app: read-only viewer
 ├── bpmn/src/                       # App sources (Vite)
@@ -106,7 +117,8 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 │   │                          #   thin wrapper around export-template.js
 │   ├── standalone-extras.js   # source of the vendored lib/bpmn-js-extras.js
 │   └── ehub.json              # BPMN extension descriptor
-├── EVOLUTION.md               # placeholder for future evolution plans, if any
+├── EVOLUTION.md               # current evolution plan (DMN editor/viewer, in
+│                              #   progress); completed plans in archive/
 ├── dist/                      # NOT in the repo: Vite production build output
 │                              #   from `npm run build` — disposable build
 │                              #   artifacts, git-ignored (see below)
@@ -185,6 +197,11 @@ Upgrades only happen when this project decides to perform one.
 
 ## Changelog
 
+- **[EVOLUTION.md](EVOLUTION.md) — DMN editor/viewer on dmn-js, in progress**
+  (planned surfaces: `dmn.html`/`dmn-viewer.html` in the Vite app,
+  `dmn/page/dmnEditorOnLine.html` → generated `dmnEditor.html`,
+  `dmnSample.html`; toolbar only — clean/open/save/save-as/export/download —
+  no links, comments, popups, markers, zoom or properties panel).
 - **[archive/EVOLUTION261031_2.md](archive/EVOLUTION261031_2.md) — wire the "Clean
   diagram" and "Save BPMN as" toolbar buttons** .
 - **[archive/EVOLUTION261031.md](archive/EVOLUTION261031.md) — icon toolbar for the editor
