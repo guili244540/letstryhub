@@ -3,11 +3,11 @@
 > **Status: EMPTY — no plan yet.** This file is the placeholder for the
 > next architectural evolution. When a new plan is agreed, fill it in
 > following the structure that worked in the previous rounds (recorded
-> in [EVOLUTION261030.md](EVOLUTION261030.md),
-> [EVOLUTION261030_2.md](EVOLUTION261030_2.md),
-> [EVOLUTION261031.md](EVOLUTION261031.md),
-> [EVOLUTION261031_2.md](EVOLUTION261031_2.md) and
-> [EVOLUTION261102.md](EVOLUTION261102.md), now complete):
+> in [EVOLUTION261030.md](archive/EVOLUTION261030.md),
+> [EVOLUTION261030_2.md](archive/EVOLUTION261030_2.md),
+> [EVOLUTION261031.md](archive/EVOLUTION261031.md),
+> [EVOLUTION261031_2.md](archive/EVOLUTION261031_2.md) and
+> [EVOLUTION261102.md](archive/EVOLUTION261102.md), now complete):
 > goal → inventory of the current state → design rules → steps (slices,
 > in order, each shippable on its own) → constraints and non-goals →
 > risks → verification protocol.

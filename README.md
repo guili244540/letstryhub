@@ -93,7 +93,7 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 │   ├── comments.js            # click popup 
 │   ├── comment-popup-style.js # popup CSS, injected at runtime by the module
 │   ├── page-style.js          # shared page CSS (layout, header, panel, zoom
-│   │                          #   strip, halos; single source since EVOLUTION261030.md
+│   │                          #   strip, halos; single source since archive/EVOLUTION261030.md
 │   │                          #   slice 3, injected at runtime — #page-style-module)
 │   ├── properties-panel.js    # properties/link panel (single source since
 │   │                          #   slice 2; #properties-panel-module block)
@@ -164,7 +164,7 @@ Inlinable modules must stay dependency-free: no bare imports, no
 Vite-specific syntax (`?raw` is allowed only in the never-inlined
 wrapper `bpmn/src/export-page.js`), no `</script`/`</style` sequences anywhere
 in the file — `scripts/inline-lib.mjs` and `npm run check:pages` enforce
-this. See **[EVOLUTION261030.md](EVOLUTION261030.md)**
+this. See **[archive/EVOLUTION261030.md](archive/EVOLUTION261030.md)**
 
 ## License
 
@@ -185,11 +185,11 @@ Upgrades only happen when this project decides to perform one.
 
 ## Changelog
 
-- **[EVOLUTION261031_2.md](EVOLUTION261031_2.md) — wire the "Clean
+- **[archive/EVOLUTION261031_2.md](archive/EVOLUTION261031_2.md) — wire the "Clean
   diagram" and "Save BPMN as" toolbar buttons** .
-- **[EVOLUTION261031.md](EVOLUTION261031.md) — icon toolbar for the editor
+- **[archive/EVOLUTION261031.md](archive/EVOLUTION261031.md) — icon toolbar for the editor
   pages** .
-- **[EVOLUTION261030_2.md](EVOLUTION261030_2.md) — standalone editor download from the dist
+- **[archive/EVOLUTION261030_2.md](archive/EVOLUTION261030_2.md) — standalone editor download from the dist
   site** .
-- **[EVOLUTION261030.md](EVOLUTION261030.md) — one source of truth for CSS and
+- **[archive/EVOLUTION261030.md](archive/EVOLUTION261030.md) — one source of truth for CSS and
   JS** .

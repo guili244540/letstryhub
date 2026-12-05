@@ -51,7 +51,7 @@ reaches `development`.
   When the DMN app is built out, its sources/pages/scripts go under
   `dmn/` the same way, and the root tooling is extended to serve them.
 - **Single-source architecture in place** (the transition is complete;
-  the archived plan is `EVOLUTION261030.md`): every piece of CSS and
+  the archived plan is `archive/EVOLUTION261030.md`): every piece of CSS and
   JavaScript shared between the surfaces lives in exactly one module
   under `bpmn/src/`, and all derived artifacts are regenerated from it by
   `npm run inline-lib` (+ `npm run build` for `dist/`). The shared
@@ -87,17 +87,17 @@ reaches `development`.
   exported pages, `ctrlRequired`).
 - **Evolution plans** live in `EVOLUTION.md` (currently an empty
   placeholder — no plan is in progress). Completed plans are archived
-  read-only with dated names: `EVOLUTION261030.md` (single-source
-  CSS/JS architecture) and `EVOLUTION261030_2.md` (standalone editor
+  read-only with dated names: `archive/EVOLUTION261030.md` (single-source
+  CSS/JS architecture) and `archive/EVOLUTION261030_2.md` (standalone editor
   download from the dist site); short summaries live in the README
   "Changelog" section, not here. When a new architectural evolution
   is agreed, write its plan in `EVOLUTION.md` (same structure: goal →
   inventory → rules → slices → constraints → verification), and when
-  it completes, archive it with a dated name
+  it completes, archive it in `archive/` with a dated name
   (`EVOLUTIONyymmdd.md`) and reset `EVOLUTION.md` to the empty
   placeholder. While a plan is in progress, AGENTS.md and README.md
   carry a "transition in progress" notice, exactly as
-  `EVOLUTION261030.md` describes.
+  `archive/EVOLUTION261030.md` describes.
 - The Vite app (`bpmn/src/`) and the standalone pages (`bpmn/page/`) are parallel
   implementations: a behavior change is only complete once the standalone
   pages reflect it too (directly or via `export-page.js`).
