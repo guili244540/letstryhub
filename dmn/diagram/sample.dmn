@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:biodi="http://bpmn.io/schema/dmn/biodi/2.0" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" id="EvaluateRepairFeasibility" name="Evaluate Repair Feasibility" namespace="http://camunda.org/schema/1.0/dmn" exporter="dmn-js (https://demo.bpmn.io/dmn)" exporterVersion="18.0.2">
+  <decision id="decision_16drah0" name="Evaluate Repair Feasibility">
+    <informationRequirement id="InformationRequirement_14uztb3">
+      <requiredInput href="#InputData_0i1mrhp" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_11gzxtu">
+      <requiredInput href="#InputData_1alnctz" />
+    </informationRequirement>
+    <decisionTable id="decisionTable_1lcnomh" hitPolicy="FIRST" biodi:annotationsWidth="650">
+      <input id="input1" label="Damage Nature" biodi:width="438">
+        <inputExpression id="inputExpression1" typeRef="string">
+          <text>damageNature</text>
+        </inputExpression>
+        <inputValues id="UnaryTests_1joctts">
+          <text>"tire","object stuck","battery","engine failure","oil level","overheat"</text>
+        </inputValues>
+      </input>
+      <input id="InputClause_0j2t5id" label="Severity" biodi:width="192">
+        <inputExpression id="LiteralExpression_1jfv7gh" typeRef="string">
+          <text>severity</text>
+        </inputExpression>
+        <inputValues id="UnaryTests_0lvlpya">
+          <text>"LOW","MEDIUM","HIGH"</text>
+        </inputValues>
+      </input>
+      <output id="output1" label="Is this fixable on site by the driver" name="isDriverFixable" typeRef="boolean" biodi:width="192" />
+      <rule id="DecisionRule_1pk89rl">
+        <description>Install the spare wheel</description>
+        <inputEntry id="UnaryTests_04d89j7">
+          <text>"tire"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0eb8efv">
+          <text>"LOW","MEDIUM","HIGH"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_05phqra">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_0xjiw7b">
+        <description>Remove object causing problem</description>
+        <inputEntry id="UnaryTests_11psl1f">
+          <text>"object stuck"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1u9yj0n">
+          <text>"LOW","MEDIUM"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_0benmfa">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1hu5g6q">
+        <description>Top up the oil</description>
+        <inputEntry id="UnaryTests_06pyrk5">
+          <text>"oil level"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_066d4aj">
+          <text>"LOW","MEDIUM"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_18fpxlc">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1yn7k7k">
+        <description>Overheating due to spirited driving. Wait for the engine to cool down.</description>
+        <inputEntry id="UnaryTests_1xmhpod">
+          <text>"overheat"</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0pufuxb">
+          <text>"LOW"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_06l1o7a">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1pfc47t">
+        <inputEntry id="UnaryTests_17dy0qb">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0tedgis">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_1tzagzq">
+          <text>false</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <inputData id="InputData_0i1mrhp" name="damageNature">
+    <variable id="InformationItem_13d5ncm" name="damageNature" typeRef="string" />
+  </inputData>
+  <inputData id="InputData_1alnctz" name="severity">
+    <variable id="InformationItem_1jssesz" name="severity" typeRef="string" />
+  </inputData>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_0le15jb">
+      <dmndi:DMNShape id="DMNShape_02tbs1b" dmnElementRef="decision_16drah0">
+        <dc:Bounds height="80" width="180" x="380" y="120" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_1rqurtj" dmnElementRef="InputData_0i1mrhp">
+        <dc:Bounds height="45" width="125" x="189" y="77" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_0ki6z5u" dmnElementRef="InputData_1alnctz">
+        <dc:Bounds height="45" width="125" x="188" y="168" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_08t3gsm" dmnElementRef="InformationRequirement_14uztb3">
+        <di:waypoint x="314" y="100" />
+        <di:waypoint x="360" y="147" />
+        <di:waypoint x="380" y="147" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_0qbx7xf" dmnElementRef="InformationRequirement_11gzxtu">
+        <di:waypoint x="313" y="191" />
+        <di:waypoint x="360" y="173" />
+        <di:waypoint x="380" y="173" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

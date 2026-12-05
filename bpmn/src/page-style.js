@@ -6,7 +6,7 @@
 // <style id="page-style"> element, so no surface carries a hand-maintained
 // copy: the Vite app imports this module, the standalone editor pages
 // receive it verbatim in the #page-style-module marker block refilled by
-// scripts/inline-lib.mjs, and every page exported by the template embeds
+// bpmn/scripts/inline-lib.mjs, and every page exported by the template embeds
 // the same plain module.
 //
 // The file is deliberately dependency-free (no imports, no Vite-specific

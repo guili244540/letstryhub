@@ -42,22 +42,30 @@ reaches `development`.
 # Development
 
 - Keep the bpmn.io watermark visible (license requirement).
+- **Repository layout**: each diagram type lives in its own top-level
+  folder — `bpmn/` (diagram, page, src) and `dmn/` (currently only
+  `dmn/diagram/` with `sample.dmn`). The root keeps the shared build
+  tooling and docs: `package.json`, `vite.config*.js`, `index.html`,
+  `viewer.html`, `scripts/`, `scratchpad/`, `dist/` (build output),
+  `.github/`, `AGENTS.md`, `README.md`.
+  When the DMN app is built out, its sources/pages/scripts go under
+  `dmn/` the same way, and the root tooling is extended to serve them.
 - **Single-source architecture in place** (the transition is complete;
   the archived plan is `EVOLUTION261030.md`): every piece of CSS and
   JavaScript shared between the surfaces lives in exactly one module
-  under `src/`, and all derived artifacts are regenerated from it by
+  under `bpmn/src/`, and all derived artifacts are regenerated from it by
   `npm run inline-lib` (+ `npm run build` for `dist/`). The shared
   modules and how they reach each surface:
-  - `src/comment-popup-style.js` + `src/comments.js` — click popup
+  - `bpmn/src/comment-popup-style.js` + `bpmn/src/comments.js` — click popup
     (CSS + DOM/logic) — `#comment-popup-module` marker block.
-  - `src/links.js` — attribute read/write, canvas markers,
+  - `bpmn/src/links.js` — attribute read/write, canvas markers,
     popup text builders (`buildPopupText` grouped, `buildFlatPopupText`
     flat) — `#links-module` marker block.
-  - `src/zoom-controls.js` — zoom strip — `#zoom-controls-module` marker
+  - `bpmn/src/zoom-controls.js` — zoom strip — `#zoom-controls-module` marker
     block.
-  - `src/properties-panel.js` — properties/link panel —
+  - `bpmn/src/properties-panel.js` — properties/link panel —
     `#properties-panel-module` marker block (editor pages only).
-  - `src/page-style.js` — shared page CSS, injected at runtime as
+  - `bpmn/src/page-style.js` — shared page CSS, injected at runtime as
     `<style id="page-style">` — `#page-style-module` marker block.
   - The Vite app imports the modules; the standalone editor pages receive
     them as the marker blocks in `<head>`; the export template receives
@@ -66,12 +74,12 @@ reaches `development`.
   Marker-block execution order matters: `#links-module` must run
   before `#properties-panel-module` (its `links.js` import is stripped
   during inlining).
-  To change shared CSS/JS, edit the `src/` module and regenerate with
+  To change shared CSS/JS, edit the `bpmn/src/` module and regenerate with
   `npm run inline-lib` (`npm run check:pages` verifies the sync without
   writing); the copies in the standalone pages are generated output.
   Inlinable modules must stay dependency-free: no bare imports
   (`bpmn-js/...`), no Vite-specific syntax (`?raw` — allowed only in the
-  never-inlined wrapper `src/export-page.js`), no `</script` or `</style`
+  never-inlined wrapper `bpmn/src/export-page.js`), no `</script` or `</style`
   sequences anywhere in the file (checked by `scripts/inline-lib.mjs`).
   Genuinely per-surface code stays in its surface (open/save/export
   buttons, `file://` messaging, label prefixes passed as parameters —
@@ -90,7 +98,7 @@ reaches `development`.
   placeholder. While a plan is in progress, AGENTS.md and README.md
   carry a "transition in progress" notice, exactly as
   `EVOLUTION261030.md` describes.
-- The Vite app (`src/`) and the standalone pages (`page/`) are parallel
+- The Vite app (`bpmn/src/`) and the standalone pages (`bpmn/page/`) are parallel
   implementations: a behavior change is only complete once the standalone
   pages reflect it too (directly or via `export-page.js`).
 - Element-level behaviors (links, comments, markers, click popups, zoom
@@ -98,47 +106,47 @@ reaches `development`.
   before (a feature shipped in the editor and exported pages but not in
   the viewer). When adding or changing one, walk the full surface matrix
   and cover every applicable surface in the same change:
-  - editor: `src/modeler.js` + `src/properties-panel.js` ->
-    `page/bpmnEditorOnLine.html` -> `page/bpmnEditor.html` (generated)
-  - viewer: `src/viewer.js` -> `page/bpmnSample.html` (generated from
-    `src/export-template.js` by `npm run inline-lib`; never hand-edit it)
-  - export: `src/export-template.js` is the single source of the export
-    template. `src/export-page.js` (Vite) and the `#export-template` block
+  - editor: `bpmn/src/modeler.js` + `bpmn/src/properties-panel.js` ->
+    `bpmn/page/bpmnEditorOnLine.html` -> `bpmn/page/bpmnEditor.html` (generated)
+  - viewer: `bpmn/src/viewer.js` -> `bpmn/page/bpmnSample.html` (generated from
+    `bpmn/src/export-template.js` by `npm run inline-lib`; never hand-edit it)
+  - export: `bpmn/src/export-template.js` is the single source of the export
+    template. `bpmn/src/export-page.js` (Vite) and the `#export-template` block
     injected into the editor pages by `npm run inline-lib` both use it;
-    `page/bpmnSample.html` is generated from it too. Never duplicate the
-    template elsewhere: change `src/export-template.js` and regenerate.
-  Shared attribute reading/writing belongs in `src/links.js` (or another
+    `bpmn/page/bpmnSample.html` is generated from it too. Never duplicate the
+    template elsewhere: change `bpmn/src/export-template.js` and regenerate.
+  Shared attribute reading/writing belongs in `bpmn/src/links.js` (or another
   shared module), not duplicated per file; the copies in the standalone
   pages are generated and regenerated by `npm run inline-lib`. Before
   opening a PR, re-check
   each surface against the matrix; a feature present on one surface and
   missing on another is an incomplete change, not a follow-up.
-- Develop features in the Vite app (`index.html` + `src/`) first:
+- Develop features in the Vite app (`index.html` + `bpmn/src/`) first:
   `npm run dev` serves only that app at localhost:5173 — the files under
-  `page/` are not part of it and changing them alone has no effect there.
-- `npm run build` copies `page/bpmnEditor.html` into `dist/` (a plugin in
+  `bpmn/page/` are not part of it and changing them alone has no effect there.
+- `npm run build` copies `bpmn/page/bpmnEditor.html` into `dist/` (a plugin in
   `vite.config.js`), and the editor app header downloads it via the
   "Download standalone editor" button. If that copy step ever breaks,
   the dist-deployed site loses the download — keep the button and the
   copy plugin in sync.
-- After changing `page/bpmnEditorOnLine.html`, `src/export-template.js`,
-  or `diagram/sample.bpmn`, regenerate the derived pages with
-  `npm run inline-lib`; never hand-edit `page/bpmnEditor.html` or
-  `page/bpmnSample.html`.
-- The sample diagram lives in `diagram/sample.bpmn` (the single source of
+- After changing `bpmn/page/bpmnEditorOnLine.html`, `bpmn/src/export-template.js`,
+  or `bpmn/diagram/sample.bpmn`, regenerate the derived pages with
+  `npm run inline-lib`; never hand-edit `bpmn/page/bpmnEditor.html` or
+  `bpmn/page/bpmnSample.html`.
+- The sample diagram lives in `bpmn/diagram/sample.bpmn` (the single source of
   truth). Never paste diagram XML into a page by hand: edit the .bpmn file
   and run `npm run inline-lib`, which injects it into the `#bpmn-data`
   blocks of the standalone pages. `npm run check:pages` verifies the sync
   without writing (exits non-zero on drift) — use it in CI or before
   merging.
-- `page/lib/*.js` and the inlined lib assets are generated output
+- `bpmn/page/lib/*.js` and the inlined lib assets are generated output
   (`npm run build:extras`, `npm run inline-lib`) — do not edit them by hand.
-- `page/bpmnSample.html` is generated output too (`npm run inline-lib`),
-  built from `src/export-template.js` — do not edit it by hand.
+- `bpmn/page/bpmnSample.html` is generated output too (`npm run inline-lib`),
+  built from `bpmn/src/export-template.js` — do not edit it by hand.
 - bpmn-js is vendored at a pinned version (18.31.0); do not upgrade it
   casually — upgrades require regenerating bundles and re-checking licenses.
-- The Ehub extension descriptor in `src/ehub.json` must stay identical to
-  the inline copy in `page/bpmnEditor.html`.
+- The Ehub extension descriptor in `bpmn/src/ehub.json` must stay identical to
+  the inline copy in `bpmn/page/bpmnEditor.html`.
 - There is no test suite: verify changes in the browser with `npm run dev`
   (editor and viewer), and test exported pages by opening them from the file
   system, not only via the dev server. In headless sandboxes where a browser

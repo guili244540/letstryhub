@@ -5,7 +5,7 @@
 //
 // Single source of the panel (EVOLUTION.md, slice 2): the Vite editor
 // imports it, and the standalone editor pages receive it in the
-// #properties-panel-module marker block refilled by scripts/inline-lib.mjs.
+// #properties-panel-module marker block refilled by bpmn/scripts/inline-lib.mjs.
 // The links.js import below is stripped there; the helpers are provided by
 // the #links-module block that runs before this one.
 import { getElementUrl, getElementUrlText, getElementComment, getElementText } from './links.js';
@@ -25,7 +25,7 @@ const IMPLEMENTATION_FIELDS = [
 
 // The module only owns the panel; each caller wires the click popup
 // (setupCommentPopup) with its own content builder, because the surfaces
-// label the fields differently today (src/links.js groups the
+// label the fields differently today (bpmn/src/links.js groups the
 // implementation fields; the standalone editor page prefixes each label).
 export function setupPropertiesPanel(modeler, panelEl) {
   const modeling = modeler.get('modeling');

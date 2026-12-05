@@ -27839,7 +27839,7 @@
 // <style id="page-style"> element, so no surface carries a hand-maintained
 // copy: the Vite app imports this module, the standalone editor pages
 // receive it verbatim in the #page-style-module marker block refilled by
-// scripts/inline-lib.mjs, and every page exported by the template embeds
+// bpmn/scripts/inline-lib.mjs, and every page exported by the template embeds
 // the same plain module.
 //
 // The file is deliberately dependency-free (no imports, no Vite-specific
@@ -28206,7 +28206,7 @@ ensurePageStyle();
 // <style id="comment-popup-style"> element, so no surface carries a
 // hand-maintained copy: the Vite app imports this module, and the
 // standalone pages receive it verbatim in the #comment-popup-style marker
-// block refilled by scripts/inline-lib.mjs.
+// block refilled by bpmn/scripts/inline-lib.mjs.
 //
 // The file is deliberately dependency-free (no imports, no Vite-specific
 // syntax) and must never contain the closing-tag sequence of a script or
@@ -28303,16 +28303,16 @@ function ensureCommentPopupStyle() {
 //
 // This module is the single source of the popup DOM/logic (EVOLUTION.md,
 // slices 1-3). It is deliberately dependency-free and injects its own
-// styles via src/comment-popup-style.js (kept in a separate file only
-// because src/export-template.js cannot concatenate modules at runtime; it
+// styles via bpmn/src/comment-popup-style.js (kept in a separate file only
+// because bpmn/src/export-template.js cannot concatenate modules at runtime; it
 // embeds both files in sequence). It must never contain the closing-tag
-// sequence of a script or style element: scripts/inline-lib.mjs inlines it
+// sequence of a script or style element: bpmn/scripts/inline-lib.mjs inlines it
 // verbatim into the standalone pages after stripping the export keywords.
 
 
 // Builds the popup content ({ url, text }) for the clicked element.
 // Passed in by each caller because the attribute-access helpers live per
-// surface today (src/links.js in the Vite app, local helpers in the
+// surface today (bpmn/src/links.js in the Vite app, local helpers in the
 // standalone pages until the later EVOLUTION.md slices unify them too).
 function setupCommentPopup(eventBus, buildPopupText, hasContent) {
   ensureCommentPopupStyle();
@@ -28490,7 +28490,7 @@ function hasEhubContent(element) {
 // ehub attributes, so flagged elements are recognizable at a glance.
 // has-comment treats every other ehub property like a comment: an element
 // with e.g. only an ehub:input gets the same shadow as a commented one.
-// Marker names map 1:1 to the CSS rules injected by src/page-style.js on
+// Marker names map 1:1 to the CSS rules injected by bpmn/src/page-style.js on
 // every surface.
 function updateContentMarkers(canvas, element) {
   if (!element || element.labelTarget || !element.businessObject) return;
@@ -28577,7 +28577,7 @@ function setupZoomControls(canvasService, containerEl) {
         // Page CSS, attribute helpers, canvas markers, popup DOM, the
         // flat popup content builder and zoom controls all come from the
         // shared modules embedded above as plain script blocks (single
-        // sources under src/, forwarded by every caller of the template).
+        // sources under bpmn/src/, forwarded by every caller of the template).
         // The template inlines nothing by hand anymore.
         setupCommentPopup(viewer.get('eventBus'), buildFlatPopupText, hasEhubContent);
         setupZoomControls(viewer.get('canvas'), document.getElementById('canvas'));

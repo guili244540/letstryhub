@@ -11,25 +11,25 @@
       button needs to fetch lib/ files, which browsers only allow when the
       page is served over HTTP; on file:// it shows a message instead.
 
-      scripts/inline-lib.mjs generates the fully standalone page/bpmnEditor.html
+      bpmn/scripts/inline-lib.mjs generates the fully standalone bpmn/page/bpmnEditor.html
       from this file (assets inlined, viewer library embedded as a JSON blob
       so the export button works anywhere). Edit this file, not that one.
     -->
 
-    <!-- Export template: injected from src/export-template.js by
-         scripts/inline-lib.mjs (single source shared with the Vite app) -->
+    <!-- Export template: injected from bpmn/src/export-template.js by
+         bpmn/scripts/inline-lib.mjs (single source shared with the Vite app) -->
     <script id="export-template">
 // Single source of truth for the standalone viewer page template.
 //
 // Used by:
-//   - src/export-page.js (Vite online editor, lib imported at build time)
-//   - page/bpmnEditorOnLine.html / page/bpmnEditor.html (standalone editor,
+//   - bpmn/src/export-page.js (Vite online editor, lib imported at build time)
+//   - bpmn/page/bpmnEditorOnLine.html / bpmn/page/bpmnEditor.html (standalone editor,
 //     lib from the #viewer-lib blob or fetched from lib/)
-//   - scripts/inline-lib.mjs (generates page/bpmnSample.html)
+//   - bpmn/scripts/inline-lib.mjs (generates bpmn/page/bpmnSample.html)
 //
 // The file is deliberately dependency-free: it has no imports, so it can run
 // as a plain ES module (Node, Vite) and can be inlined verbatim into the
-// editor pages by scripts/inline-lib.mjs. For that reason it must never
+// editor pages by bpmn/scripts/inline-lib.mjs. For that reason it must never
 // contain the closing-tag sequence of a script or style element anywhere,
 // not even inside a string or a comment: the HTML parser would end the host
 // page's script block early. Hence the split "<" + "/script" forms below.
@@ -66,7 +66,7 @@ function buildStandaloneViewerPage({ title, xml, lib, modules, favicon }) {
         // Page CSS, attribute helpers, canvas markers, popup DOM, the
         // flat popup content builder and zoom controls all come from the
         // shared modules embedded above as plain script blocks (single
-        // sources under src/, forwarded by every caller of the template).
+        // sources under bpmn/src/, forwarded by every caller of the template).
         // The template inlines nothing by hand anymore.
         setupCommentPopup(viewer.get('eventBus'), buildFlatPopupText, hasEhubContent);
         setupZoomControls(viewer.get('canvas'), document.getElementById('canvas'));
@@ -119,7 +119,7 @@ ${xml}
     </script>
 
     <!-- Page CSS (layout, header, panel, zoom strip, halos): injected from
-         src/page-style.js by scripts/inline-lib.mjs (single source shared
+         bpmn/src/page-style.js by bpmn/scripts/inline-lib.mjs (single source shared
          with the Vite app and the exported pages). Runs while the head is
          still parsing, so the layout is styled before the body renders. -->
     <script id="page-style-module">
@@ -131,7 +131,7 @@ ${xml}
 // <style id="page-style"> element, so no surface carries a hand-maintained
 // copy: the Vite app imports this module, the standalone editor pages
 // receive it verbatim in the #page-style-module marker block refilled by
-// scripts/inline-lib.mjs, and every page exported by the template embeds
+// bpmn/scripts/inline-lib.mjs, and every page exported by the template embeds
 // the same plain module.
 //
 // The file is deliberately dependency-free (no imports, no Vite-specific
@@ -493,7 +493,7 @@ ensurePageStyle();
     </script>
 
     <!-- Comment popup (styles + hover logic): injected from
-         src/comment-popup-style.js + src/comments.js by scripts/inline-lib.mjs
+         bpmn/src/comment-popup-style.js + bpmn/src/comments.js by bpmn/scripts/inline-lib.mjs
          (single source shared with the Vite app and the exported pages) -->
     <script id="comment-popup-module">
 // Single source of the comment-popup CSS (EVOLUTION.md, slice 1).
@@ -502,7 +502,7 @@ ensurePageStyle();
 // <style id="comment-popup-style"> element, so no surface carries a
 // hand-maintained copy: the Vite app imports this module, and the
 // standalone pages receive it verbatim in the #comment-popup-style marker
-// block refilled by scripts/inline-lib.mjs.
+// block refilled by bpmn/scripts/inline-lib.mjs.
 //
 // The file is deliberately dependency-free (no imports, no Vite-specific
 // syntax) and must never contain the closing-tag sequence of a script or
@@ -599,16 +599,16 @@ function ensureCommentPopupStyle() {
 //
 // This module is the single source of the popup DOM/logic (EVOLUTION.md,
 // slices 1-3). It is deliberately dependency-free and injects its own
-// styles via src/comment-popup-style.js (kept in a separate file only
-// because src/export-template.js cannot concatenate modules at runtime; it
+// styles via bpmn/src/comment-popup-style.js (kept in a separate file only
+// because bpmn/src/export-template.js cannot concatenate modules at runtime; it
 // embeds both files in sequence). It must never contain the closing-tag
-// sequence of a script or style element: scripts/inline-lib.mjs inlines it
+// sequence of a script or style element: bpmn/scripts/inline-lib.mjs inlines it
 // verbatim into the standalone pages after stripping the export keywords.
 
 
 // Builds the popup content ({ url, text }) for the clicked element.
 // Passed in by each caller because the attribute-access helpers live per
-// surface today (src/links.js in the Vite app, local helpers in the
+// surface today (bpmn/src/links.js in the Vite app, local helpers in the
 // standalone pages until the later EVOLUTION.md slices unify them too).
 function setupCommentPopup(eventBus, buildPopupText, hasContent) {
   ensureCommentPopupStyle();
@@ -686,7 +686,7 @@ function setupCommentPopup(eventBus, buildPopupText, hasContent) {
     </script>
 
     <!-- Link helpers and canvas markers: injected from
-         src/links.js by scripts/inline-lib.mjs (single source shared with
+         bpmn/src/links.js by bpmn/scripts/inline-lib.mjs (single source shared with
          the Vite app and the exported pages). Must run before the
          #properties-panel-module block, whose links import is stripped. -->
     <script id="links-module">
@@ -791,7 +791,7 @@ function hasEhubContent(element) {
 // ehub attributes, so flagged elements are recognizable at a glance.
 // has-comment treats every other ehub property like a comment: an element
 // with e.g. only an ehub:input gets the same shadow as a commented one.
-// Marker names map 1:1 to the CSS rules injected by src/page-style.js on
+// Marker names map 1:1 to the CSS rules injected by bpmn/src/page-style.js on
 // every surface.
 function updateContentMarkers(canvas, element) {
   if (!element || element.labelTarget || !element.businessObject) return;
@@ -802,8 +802,8 @@ function updateContentMarkers(canvas, element) {
 }
     </script>
 
-    <!-- Zoom control strip: injected from src/zoom-controls.js by
-         scripts/inline-lib.mjs (single source shared with the Vite app and
+    <!-- Zoom control strip: injected from bpmn/src/zoom-controls.js by
+         bpmn/scripts/inline-lib.mjs (single source shared with the Vite app and
          the exported pages) -->
     <script id="zoom-controls-module">
 // Zoom control strip (bottom-right of the canvas, above the bpmn.io
@@ -876,8 +876,8 @@ function setupZoomControls(canvasService, containerEl) {
 }
     </script>
 
-    <!-- Properties side panel: injected from src/properties-panel.js by
-         scripts/inline-lib.mjs (single source shared with the Vite app;
+    <!-- Properties side panel: injected from bpmn/src/properties-panel.js by
+         bpmn/scripts/inline-lib.mjs (single source shared with the Vite app;
          the panel DOM is built at runtime by the module) -->
     <script id="properties-panel-module">
 // Side properties panel for the selected element (link and comment today,
@@ -887,7 +887,7 @@ function setupZoomControls(canvasService, containerEl) {
 //
 // Single source of the panel (EVOLUTION.md, slice 2): the Vite editor
 // imports it, and the standalone editor pages receive it in the
-// #properties-panel-module marker block refilled by scripts/inline-lib.mjs.
+// #properties-panel-module marker block refilled by bpmn/scripts/inline-lib.mjs.
 // The links.js import below is stripped there; the helpers are provided by
 // the #links-module block that runs before this one.
 
@@ -906,7 +906,7 @@ const IMPLEMENTATION_FIELDS = [
 
 // The module only owns the panel; each caller wires the click popup
 // (setupCommentPopup) with its own content builder, because the surfaces
-// label the fields differently today (src/links.js groups the
+// label the fields differently today (bpmn/src/links.js groups the
 // implementation fields; the standalone editor page prefixes each label).
 function setupPropertiesPanel(modeler, panelEl) {
   const modeling = modeler.get('modeling');
@@ -1095,7 +1095,7 @@ function setupPropertiesPanel(modeler, panelEl) {
         <div id="canvas"></div>
         <!-- The panel content is built at runtime by the
              #properties-panel-module block in <head> (single source:
-             src/properties-panel.js, same as the Vite app). -->
+             bpmn/src/properties-panel.js, same as the Vite app). -->
         <aside id="properties-panel" style="display:none">
         </aside>
     </main>
@@ -1834,8 +1834,8 @@ function setupPropertiesPanel(modeler, panelEl) {
 
         // Keep the has-link / has-comment canvas markers in sync with the
         // elements' ehub:url / ehub:comment attributes, like the Vite app
-        // (src/modeler.js). updateContentMarkers comes from the
-        // #links-module block above (single source: src/links.js).
+        // (bpmn/src/modeler.js). updateContentMarkers comes from the
+        // #links-module block above (single source: bpmn/src/links.js).
         modeler.get('eventBus').on('element.changed', (event) => {
             updateContentMarkers(modeler.get('canvas'), event.element);
         });
@@ -1966,7 +1966,7 @@ function setupPropertiesPanel(modeler, panelEl) {
 
         // Popup DOM, styles, click behavior and the content builder all
         // come from the shared modules in the marker blocks above (single
-        // source: src/). Only the implementation-field label prefix is
+        // source: bpmn/src/). Only the implementation-field label prefix is
         // page-specific here ("Implementation – ", unlike the flat
         // labels of the exported pages), so it is passed as a parameter
         // to the shared builder.
@@ -1978,7 +1978,7 @@ function setupPropertiesPanel(modeler, panelEl) {
 
         // The properties side panel and the zoom strip come from the shared
         // modules injected into the marker blocks in <head> (single sources:
-        // src/properties-panel.js, src/zoom-controls.js — the same modules
+        // bpmn/src/properties-panel.js, bpmn/src/zoom-controls.js — the same modules
         // the Vite app imports).
         setupPropertiesPanel(modeler, document.getElementById('properties-panel'));
         setupZoomControls(modeler.get('canvas'), document.getElementById('canvas'));
@@ -1992,7 +1992,7 @@ function setupPropertiesPanel(modeler, panelEl) {
         // page is fully standalone.
         //
         // In bpmnEditor.html the libraries come from a JSON blob injected at
-        // build time by scripts/inline-lib.mjs. This page does not carry the
+        // build time by bpmn/scripts/inline-lib.mjs. This page does not carry the
         // blob (it keeps the page light), so it fetches the vendored files
         // from lib/ instead. That works whenever the page is served over
         // HTTP(S) from the same origin. When opened via file://, browsers
@@ -2010,7 +2010,7 @@ function setupPropertiesPanel(modeler, panelEl) {
                     'export is not available when this page is opened directly from the file ' +
                     'system, because the viewer library cannot be loaded there. ' +
                     'Serve the page over HTTP (for example: npx serve page) or use the ' +
-                    'standalone page/bpmnEditor.html, which works offline via file://.'));
+                    'standalone bpmn/page/bpmnEditor.html, which works offline via file://.'));
             }
             if (!viewerLibPromise) {
                 const get = (file) => fetch(file)
@@ -2032,10 +2032,10 @@ function setupPropertiesPanel(modeler, panelEl) {
         async function buildStandalonePage(title, xml) {
             const lib = await loadViewerLib();
             // The template is injected into the #export-template block by
-            // scripts/inline-lib.mjs from src/export-template.js (the same
+            // bpmn/scripts/inline-lib.mjs from bpmn/src/export-template.js (the same
             // single source the Vite app uses). The shared modules embedded
             // by the same script into the marker blocks are passed along
-            // verbatim, so exported pages derive from src/ too.
+            // verbatim, so exported pages derive from bpmn/src/ too.
             const modules = {
                 style: document.getElementById('page-style-module').textContent,
                 links: document.getElementById('links-module').textContent,
@@ -2091,7 +2091,7 @@ function setupPropertiesPanel(modeler, panelEl) {
             downloadBtn.addEventListener('click', async () => {
                 if (location.protocol === 'file:') {
                     statusEl.textContent = 'The standalone editor is the file bpmnEditor.html ' +
-                        'located next to this page (in the page/ folder of the repository).';
+                        'located next to this page (in the bpmn/page/ folder of the repository).';
                     return;
                 }
                 try {

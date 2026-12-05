@@ -1,14 +1,14 @@
 // Single source of truth for the standalone viewer page template.
 //
 // Used by:
-//   - src/export-page.js (Vite online editor, lib imported at build time)
-//   - page/bpmnEditorOnLine.html / page/bpmnEditor.html (standalone editor,
+//   - bpmn/src/export-page.js (Vite online editor, lib imported at build time)
+//   - bpmn/page/bpmnEditorOnLine.html / bpmn/page/bpmnEditor.html (standalone editor,
 //     lib from the #viewer-lib blob or fetched from lib/)
-//   - scripts/inline-lib.mjs (generates page/bpmnSample.html)
+//   - bpmn/scripts/inline-lib.mjs (generates bpmn/page/bpmnSample.html)
 //
 // The file is deliberately dependency-free: it has no imports, so it can run
 // as a plain ES module (Node, Vite) and can be inlined verbatim into the
-// editor pages by scripts/inline-lib.mjs. For that reason it must never
+// editor pages by bpmn/scripts/inline-lib.mjs. For that reason it must never
 // contain the closing-tag sequence of a script or style element anywhere,
 // not even inside a string or a comment: the HTML parser would end the host
 // page's script block early. Hence the split "<" + "/script" forms below.
@@ -45,7 +45,7 @@ export function buildStandaloneViewerPage({ title, xml, lib, modules, favicon })
         // Page CSS, attribute helpers, canvas markers, popup DOM, the
         // flat popup content builder and zoom controls all come from the
         // shared modules embedded above as plain script blocks (single
-        // sources under src/, forwarded by every caller of the template).
+        // sources under bpmn/src/, forwarded by every caller of the template).
         // The template inlines nothing by hand anymore.
         setupCommentPopup(viewer.get('eventBus'), buildFlatPopupText, hasEhubContent);
         setupZoomControls(viewer.get('canvas'), document.getElementById('canvas'));

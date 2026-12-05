@@ -13,7 +13,7 @@ import { setupPropertiesPanel } from './properties-panel.js';
 import { setupZoomControls } from './zoom-controls.js';
 import { buildStandalonePage } from './export-page.js';
 
-import diagramXml from '/diagram/sample.bpmn?raw';
+import diagramXml from '/bpmn/diagram/sample.bpmn?raw';
 
 const modeler = new BpmnModeler({
   container: '#canvas',
@@ -180,21 +180,21 @@ document.getElementById('export').addEventListener('click', async () => {
   }
 });
 
-// Download the fully standalone editor (page/bpmnEditor.html, copied
+// Download the fully standalone editor (bpmn/page/bpmnEditor.html, copied
 // next to the bundle by npm run build). Resolved against the document
 // base so the button also works when dist/ is served from a sub-path.
 document.getElementById('download-standalone').addEventListener('click', async () => {
   if (location.protocol === 'file:') {
     statusEl.textContent = 'The standalone editor is the file bpmnEditor.html ' +
-      'located next to this page (in the page/ folder of the repository).';
+      'located next to this page (in the bpmn/page/ folder of the repository).';
     return;
   }
   try {
-    // In dev the file lives in page/ (the build copies it next to the
+    // In dev the file lives in bpmn/page/ (the build copies it next to the
     // bundle); resolving from the root there would hit the dev-server
     // fallback, which serves index.html with a 200 status.
     const editorUrl = new URL(
-      import.meta.env.DEV ? '/page/bpmnEditor.html' : 'bpmnEditor.html',
+      import.meta.env.DEV ? '/bpmn/page/bpmnEditor.html' : 'bpmnEditor.html',
       document.baseURI
     );
     let res = await fetch(editorUrl);

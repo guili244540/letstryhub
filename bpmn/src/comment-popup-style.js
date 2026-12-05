@@ -4,7 +4,7 @@
 // <style id="comment-popup-style"> element, so no surface carries a
 // hand-maintained copy: the Vite app imports this module, and the
 // standalone pages receive it verbatim in the #comment-popup-style marker
-// block refilled by scripts/inline-lib.mjs.
+// block refilled by bpmn/scripts/inline-lib.mjs.
 //
 // The file is deliberately dependency-free (no imports, no Vite-specific
 // syntax) and must never contain the closing-tag sequence of a script or

@@ -7,7 +7,7 @@ import { updateContentMarkers, buildPopupText, hasEhubContent } from './links.js
 import { setupCommentPopup } from './comments.js';
 import { setupZoomControls } from './zoom-controls.js';
 
-import diagramXml from '/diagram/sample.bpmn?raw';
+import diagramXml from '/bpmn/diagram/sample.bpmn?raw';
 
 const viewer = new NavigatedViewer({
   container: '#canvas',

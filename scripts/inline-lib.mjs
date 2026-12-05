@@ -2,7 +2,7 @@
 // fully self-contained HTML files (no lib/ folder needed next to them), and
 // embeds the viewer-library blob used by the export feature of the editor.
 //
-// page/bpmnEditor.html is generated from page/bpmnEditorOnLine.html (the
+// bpmn/page/bpmnEditor.html is generated from bpmn/page/bpmnEditorOnLine.html (the
 // light source page that references lib/). The standalone editor and the
 // light editor share the same code; only the asset delivery differs.
 //
@@ -13,11 +13,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { XMLValidator } from 'fast-xml-parser';
-import { toPlainModule } from '../src/plain-module.js';
+import { toPlainModule } from '../bpmn/src/plain-module.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
-const libDir = join(root, 'page', 'lib');
+const libDir = join(root, 'bpmn', 'page', 'lib');
 
 // Git checks the files out with CRLF on Windows (core.autocrlf), while the
 // generated pages use LF. Normalize on read so the result is platform
@@ -82,7 +82,7 @@ function injectViewerLibBlob(html) {
   return html.replace('</head>', () => `${block}\n</head>`);
 }
 
-// Embed diagram/sample.bpmn into the page's bpmn-data block so the sample
+// Embed bpmn/diagram/sample.bpmn into the page's bpmn-data block so the sample
 // diagram lives in exactly one place. The block is normalized to the same
 // shape in every page, so a diagram change produces a small, reviewable diff.
 // A malformed embedded diagram breaks the whole page at runtime (the
@@ -97,9 +97,9 @@ function assertValidXml(name, xml) {
 }
 
 function injectDiagram(html, diagramXml, file) {
-  assertEmbeddable('diagram/sample.bpmn', diagramXml, '</script');
+  assertEmbeddable('bpmn/diagram/sample.bpmn', diagramXml, '</script');
   if (!diagramXml.includes('xmlns:ehub=')) {
-    throw new Error('diagram/sample.bpmn: missing xmlns:ehub declaration');
+    throw new Error('bpmn/diagram/sample.bpmn: missing xmlns:ehub declaration');
   }
   const marker = /<script type="text\/plain" id="bpmn-data">[\s\S]*?<\/script>/;
   if (!marker.test(html)) {
@@ -110,14 +110,14 @@ function injectDiagram(html, diagramXml, file) {
   return html.replace(marker, () => block);
 }
 
-const diagramXml = readText(join(root, 'diagram', 'sample.bpmn'));
-assertValidXml('diagram/sample.bpmn', diagramXml);
+const diagramXml = readText(join(root, 'bpmn', 'diagram', 'sample.bpmn'));
+assertValidXml('bpmn/diagram/sample.bpmn', diagramXml);
 
 // The favicon of the standalone pages: embedded as a base64 data URI so
-// they stay single self-contained files (src/flowchart.svg is the
+// they stay single self-contained files (bpmn/src/flowchart.svg is the
 // single source; the Vite pages import it via ?raw too).
 const faviconDataUri = 'data:image/svg+xml;base64,' +
-  Buffer.from(readText(join(root, 'src', 'flowchart.svg')).trim()).toString('base64');
+  Buffer.from(readText(join(root, 'bpmn', 'src', 'flowchart.svg')).trim()).toString('base64');
 // Raw SVG in the href attribute would break out of the tag and leak markup
 // into the page; the data URI must be pure base64.
 if (faviconDataUri.includes('<')) {
@@ -154,8 +154,8 @@ const popupModule = readPopupModule();
 
 function readPopupModule() {
   const sources = [
-    { name: 'src/comment-popup-style.js', content: readText(join(root, 'src', 'comment-popup-style.js')) },
-    { name: 'src/comments.js', content: readText(join(root, 'src', 'comments.js')) }
+    { name: 'bpmn/src/comment-popup-style.js', content: readText(join(root, 'bpmn', 'src', 'comment-popup-style.js')) },
+    { name: 'bpmn/src/comments.js', content: readText(join(root, 'bpmn', 'src', 'comments.js')) }
   ];
   for (const { name, content } of sources) assertNoBareImports(name, content);
   return toPlainModule(sources);
@@ -165,12 +165,12 @@ function readPopupModule() {
 // (EVOLUTION.md slices 1-3). Order matters: the properties-panel module
 // relies on the helpers the links block defines (its import is stripped by
 // toPlainModule), so links-module must run before it. Keep the assembly in
-// sync with src/export-page.js, which builds the same plain modules for the
+// sync with bpmn/src/export-page.js, which builds the same plain modules for the
 // Vite app's export feature.
-const styleModule = readPlainModule('src/page-style.js');
-const linksModule = readPlainModule('src/links.js');
-const zoomModule = readPlainModule('src/zoom-controls.js');
-const propertiesPanelModule = readPlainModule('src/properties-panel.js');
+const styleModule = readPlainModule('bpmn/src/page-style.js');
+const linksModule = readPlainModule('bpmn/src/links.js');
+const zoomModule = readPlainModule('bpmn/src/zoom-controls.js');
+const propertiesPanelModule = readPlainModule('bpmn/src/properties-panel.js');
 
 const EDITOR_MODULE_BLOCKS = [
   { id: 'page-style-module', source: styleModule },
@@ -225,7 +225,7 @@ function reportSync(file, before, after) {
   }
 }
 
-// Inject src/export-template.js (the single source of the export template,
+// Inject bpmn/src/export-template.js (the single source of the export template,
 // also used by the Vite app and by bpmnSample.html generation) into the
 // #export-template marker block of the editor pages. The module is
 // dependency-free, so it runs verbatim as a plain script block.
@@ -235,7 +235,7 @@ const EXPORT_TEMPLATE_ID = 'export-template';
 // slice 1), modeled on injectExportTemplate: it replaces the content of the
 // <script id="..."> marker block with the shared module's source, stripped
 // of ES-module syntax so it runs as a plain script block. The block is
-// refilled on every run, so the generated pages can never drift from src/.
+// refilled on every run, so the generated pages can never drift from bpmn/src/.
 function injectMarkerBlock(html, id, source, file) {
   if (source.includes('</script')) {
     throw new Error(`${file}: module for #${id} contains "</script" and cannot be inlined`);
@@ -249,13 +249,13 @@ function injectMarkerBlock(html, id, source, file) {
 }
 
 function injectExportTemplate(html, file) {
-  let template = readText(join(root, 'src', 'export-template.js'));
+  let template = readText(join(root, 'bpmn', 'src', 'export-template.js'));
   if (template.includes('</script')) {
-    throw new Error('src/export-template.js contains "</script" and cannot be inlined');
+    throw new Error('bpmn/src/export-template.js contains "</script" and cannot be inlined');
   }
   const decl = 'export function buildStandaloneViewerPage';
   if (!template.includes(decl)) {
-    throw new Error(`src/export-template.js: ${decl} not found`);
+    throw new Error(`bpmn/src/export-template.js: ${decl} not found`);
   }
   // The module uses `export function` for Vite/Node; as an inline plain
   // script it must become a plain function declaration.
@@ -277,12 +277,12 @@ function stripExportTemplate(html) {
   return html.replace(marker, () => `<script id="${EXPORT_TEMPLATE_ID}"></script>`);
 }
 
-syncSourcePage('page/bpmnEditorOnLine.html', diagramXml);
+syncSourcePage('bpmn/page/bpmnEditorOnLine.html', diagramXml);
 
 const targets = [
   {
-    source: 'page/bpmnEditorOnLine.html',
-    file: 'page/bpmnEditor.html',
+    source: 'bpmn/page/bpmnEditorOnLine.html',
+    file: 'bpmn/page/bpmnEditor.html',
     viewerLib: true,
     diagram: true
   }
@@ -321,13 +321,13 @@ for (const { source, file, viewerLib, diagram } of targets) {
   }
 }
 
-// page/bpmnSample.html is generated wholesale from the same export template
+// bpmn/page/bpmnSample.html is generated wholesale from the same export template
 // the editors use, so exported pages and the sample viewer are identical by
 // construction instead of "kept in sync" by hand.
 {
   // Dynamic import needs a file:// URL: a bare absolute Windows path
   // (D:\...) is rejected by the ESM loader (ERR_UNSUPPORTED_ESM_URL_SCHEME).
-  const { buildStandaloneViewerPage } = await import(pathToFileURL(join(root, 'src', 'export-template.js')).href);
+  const { buildStandaloneViewerPage } = await import(pathToFileURL(join(root, 'bpmn', 'src', 'export-template.js')).href);
   const lib = {
     js: readLib('bpmn-navigated-viewer.development.js'),
     diagramCss: readLib('diagram-js.css'),
@@ -340,7 +340,7 @@ for (const { source, file, viewerLib, diagram } of targets) {
     favicon: faviconDataUri,
     lib
   });
-  reportSync('page/bpmnSample.html', readText(join(root, 'page', 'bpmnSample.html')), out);
+  reportSync('bpmn/page/bpmnSample.html', readText(join(root, 'bpmn', 'page', 'bpmnSample.html')), out);
 }
 
 if (check && outOfSync > 0) {

@@ -23,7 +23,7 @@ The project is deployed on GitHub Pages and can be tried directly in the browser
 
 1. Download or clone the repository.
 
-2. Open `page/bpmnEditor.html` directly in any web browser.
+2. Open `bpmn/page/bpmnEditor.html` directly in any web browser.
 
 3. Edit diagrams, attach links, and click **Export page** or **Save BPMN**.
 
@@ -69,7 +69,7 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 ## Repository Layout
 
 ```
-├── page/                      # Standalone pages, usable from file://
+├── bpmn/page/                      # Standalone pages, usable from file://
 │   ├── bpmnEditor.html        # Standalone editor (generated): palette, context
 │   │                          #   pad, link panel, open/save BPMN, export page,
 │   │                          #   zoom controls — assets inlined, works anywhere
@@ -84,10 +84,10 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 │       ├── bpmn-js-extras.js  # color picker + create/append menu (IIFE)
 │       ├── *.css               
 │       └── LICENSE-*          # upstream license texts
-├── diagram/sample.bpmn        # Sample diagram (placeholders, one demo link)
+├── bpmn/diagram/sample.bpmn        # Sample diagram (placeholders, one demo link)
 ├── index.html                 # Vite app: same editor, served by npm run dev
 ├── viewer.html                # Vite app: read-only viewer
-├── src/                       # App sources (Vite)
+├── bpmn/src/                       # App sources (Vite)
 │   ├── modeler.js / viewer.js
 │   ├── links.js               # ehub attribute helpers + markers 
 │   ├── comments.js            # click popup 
@@ -119,29 +119,29 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 | ----- | ----- | 
 | `npm run dev` | Starts Vite dev server for `index.html` and `viewer.html`. | 
 | `npm run build` | Bundles the Vite app into `dist/` for production deployment. | 
-| `npm run inline-lib` | Syncs shared code from `src/` into standalone pages under `page/`. | 
-| `npm run check:pages` | Verifies that all standalone pages are in sync with `src/` modules. | 
-| `npm run build:extras` | Rebuilds vendored standalone bundles in `page/lib/`. | 
+| `npm run inline-lib` | Syncs shared code from `bpmn/src/` into standalone pages under `bpmn/page/`. | 
+| `npm run check:pages` | Verifies that all standalone pages are in sync with `bpmn/src/` modules. | 
+| `npm run build:extras` | Rebuilds vendored standalone bundles in `bpmn/page/lib/`. | 
 
 ### Single-Source Architecture
 
-To prevent code duplication between the Vite application and standalone HTML pages, all shared logic lives under `src/`:
+To prevent code duplication between the Vite application and standalone HTML pages, all shared logic lives under `bpmn/src/`:
 
 | Shared asset | Single source | Reaches the Vite app via | Reaches the standalone pages via |
 |---|---|---|---|
-| Click popup (CSS + DOM/logic) | `src/comment-popup-style.js` + `src/comments.js` | import | `#comment-popup-module` marker block |
-| Attribute helpers, markers, popup content builders | `src/links.js` | import | `#links-module` marker block |
-| Zoom strip | `src/zoom-controls.js` | import | `#zoom-controls-module` marker block |
-| Properties/link panel | `src/properties-panel.js` | import | `#properties-panel-module` marker block (editor only) |
-| Page CSS (layout, header, panel, zoom strip, halos) | `src/page-style.js` | import (injects `<style id="page-style">`) | `#page-style-module` marker block |
+| Click popup (CSS + DOM/logic) | `bpmn/src/comment-popup-style.js` + `bpmn/src/comments.js` | import | `#comment-popup-module` marker block |
+| Attribute helpers, markers, popup content builders | `bpmn/src/links.js` | import | `#links-module` marker block |
+| Zoom strip | `bpmn/src/zoom-controls.js` | import | `#zoom-controls-module` marker block |
+| Properties/link panel | `bpmn/src/properties-panel.js` | import | `#properties-panel-module` marker block (editor only) |
+| Page CSS (layout, header, panel, zoom strip, halos) | `bpmn/src/page-style.js` | import (injects `<style id="page-style">`) | `#page-style-module` marker block |
 
 - `npm run inline-lib` propagates the sources into
-  `page/bpmnEditorOnLine.html` (marker blocks), `page/bpmnEditor.html`
-  (generated), `page/bpmnSample.html` (generated) and — through the
+  `bpmn/page/bpmnEditorOnLine.html` (marker blocks), `bpmn/page/bpmnEditor.html`
+  (generated), `bpmn/page/bpmnSample.html` (generated) and — through the
   export template's `modules` parameter — into every exported viewer
   page.
 - `npm run build` propagates them into `dist/` (Vite bundles the imports
-  natively) and additionally copies `page/bpmnEditor.html` there —
+  natively) and additionally copies `bpmn/page/bpmnEditor.html` there —
   twice, as `bpmnEditor.html` and an extensionless `bpmnEditor` twin —
   so the built site can serve the one-click "Download standalone
   editor" button on plain file servers too (see the `dist/` folder
@@ -149,9 +149,9 @@ To prevent code duplication between the Vite application and standalone HTML pag
 - `npm run check:pages` guards the invariant and fails on drift.
 
 Concretely: changing the color of the comment popup — or any other
-shared CSS/JS — means editing exactly one file under `src/`, followed by
+shared CSS/JS — means editing exactly one file under `bpmn/src/`, followed by
 `npm run inline-lib` (and `npm run build` for `dist/`). The export
-template itself embeds nothing by hand that exists under `src/`.
+template itself embeds nothing by hand that exists under `bpmn/src/`.
 
 Genuinely per-page code stays in its page (open/save/export buttons,
 `file://`-vs-HTTP messaging), and real per-surface differences are
@@ -162,7 +162,7 @@ the `hasEhubContent` predicate gating the click popup.
 
 Inlinable modules must stay dependency-free: no bare imports, no
 Vite-specific syntax (`?raw` is allowed only in the never-inlined
-wrapper `src/export-page.js`), no `</script`/`</style` sequences anywhere
+wrapper `bpmn/src/export-page.js`), no `</script`/`</style` sequences anywhere
 in the file — `scripts/inline-lib.mjs` and `npm run check:pages` enforce
 this. See **[EVOLUTION261030.md](EVOLUTION261030.md)**
 
@@ -177,7 +177,7 @@ Third-party libraries (bpmn-js, diagram-js) are subject to their respective lice
 ## Staying current with upstream bpmn-js
 
 This project borrows heavily from bpmn.io's `bpmn-js` (and its companions
-`diagram-js` and `bpmn-font`). The vendored copies under `page/lib/` are
+`diagram-js` and `bpmn-font`). The vendored copies under `bpmn/page/lib/` are
 **pinned to one version** (18.31.0), so upstream releases — new features,
 refactors, even breaking majors — never change the behavior of the
 standalone pages, the exported pages, or the GitHub Pages deployment.

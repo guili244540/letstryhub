@@ -99,7 +99,7 @@ export function hasEhubContent(element) {
 // ehub attributes, so flagged elements are recognizable at a glance.
 // has-comment treats every other ehub property like a comment: an element
 // with e.g. only an ehub:input gets the same shadow as a commented one.
-// Marker names map 1:1 to the CSS rules injected by src/page-style.js on
+// Marker names map 1:1 to the CSS rules injected by bpmn/src/page-style.js on
 // every surface.
 export function updateContentMarkers(canvas, element) {
   if (!element || element.labelTarget || !element.businessObject) return;

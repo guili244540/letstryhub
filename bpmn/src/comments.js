@@ -11,17 +11,17 @@
 //
 // This module is the single source of the popup DOM/logic (EVOLUTION.md,
 // slices 1-3). It is deliberately dependency-free and injects its own
-// styles via src/comment-popup-style.js (kept in a separate file only
-// because src/export-template.js cannot concatenate modules at runtime; it
+// styles via bpmn/src/comment-popup-style.js (kept in a separate file only
+// because bpmn/src/export-template.js cannot concatenate modules at runtime; it
 // embeds both files in sequence). It must never contain the closing-tag
-// sequence of a script or style element: scripts/inline-lib.mjs inlines it
+// sequence of a script or style element: bpmn/scripts/inline-lib.mjs inlines it
 // verbatim into the standalone pages after stripping the export keywords.
 
 import { ensureCommentPopupStyle } from './comment-popup-style.js';
 
 // Builds the popup content ({ url, text }) for the clicked element.
 // Passed in by each caller because the attribute-access helpers live per
-// surface today (src/links.js in the Vite app, local helpers in the
+// surface today (bpmn/src/links.js in the Vite app, local helpers in the
 // standalone pages until the later EVOLUTION.md slices unify them too).
 export function setupCommentPopup(eventBus, buildPopupText, hasContent) {
   ensureCommentPopupStyle();

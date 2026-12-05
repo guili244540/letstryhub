@@ -45,10 +45,10 @@ jobs:
       - name: Prepare site (main -> site root)
         run: |
           mkdir site
-          cp page/bpmnEditorOnLine.html site/index.html
-          cp -r page/lib site/lib
-          cp page/bpmnEditor.html site/bpmnEditor.html
-          cp page/bpmnSample.html site/bpmnSample.html
+          cp bpmn/page/bpmnEditorOnLine.html site/index.html
+          cp -r bpmn/page/lib site/lib
+          cp bpmn/page/bpmnEditor.html site/bpmnEditor.html
+          cp bpmn/page/bpmnSample.html site/bpmnSample.html
       - name: Checkout development
         uses: actions/checkout@v5
         with:
@@ -57,10 +57,10 @@ jobs:
       - name: Prepare dev site (development -> site/dev)
         run: |
           mkdir -p site/dev
-          cp dev-branch/page/bpmnEditorOnLine.html site/dev/index.html
-          cp -r dev-branch/page/lib site/dev/lib
-          cp dev-branch/page/bpmnEditor.html site/dev/bpmnEditor.html
-          cp dev-branch/page/bpmnSample.html site/dev/bpmnSample.html
+          cp dev-branch/bpmn/page/bpmnEditorOnLine.html site/dev/index.html
+          cp -r dev-branch/bpmn/page/lib site/dev/lib
+          cp dev-branch/bpmn/page/bpmnEditor.html site/dev/bpmnEditor.html
+          cp dev-branch/bpmn/page/bpmnSample.html site/dev/bpmnSample.html
       - name: Checkout experimental
         uses: actions/checkout@v5
         with:
@@ -69,10 +69,10 @@ jobs:
       - name: Prepare exp site (experimental -> site/exp)
         run: |
           mkdir -p site/exp
-          cp exp-branch/page/bpmnEditorOnLine.html site/exp/index.html
-          cp -r exp-branch/page/lib site/exp/lib
-          cp exp-branch/page/bpmnEditor.html site/exp/bpmnEditor.html
-          cp exp-branch/page/bpmnSample.html site/exp/bpmnSample.html
+          cp exp-branch/bpmn/page/bpmnEditorOnLine.html site/exp/index.html
+          cp -r exp-branch/bpmn/page/lib site/exp/lib
+          cp exp-branch/bpmn/page/bpmnEditor.html site/exp/bpmnEditor.html
+          cp exp-branch/bpmn/page/bpmnSample.html site/exp/bpmnSample.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
