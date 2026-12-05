@@ -6,8 +6,10 @@ A lightweight, offline-capable toolkit built on [bpmn-js](https://bpmn.io/toolki
 
 The project is deployed on GitHub Pages and can be tried directly in the browser:
 
-- **Editor (latest release):** https://guili244540.github.io/letstryhub/
-- **Sample viewer:** https://guili244540.github.io/letstryhub/bpmnSample.html
+- **BPMN Editor (latest release):** https://guili244540.github.io/letstryhub/
+- **BPMN Sample viewer:** https://guili244540.github.io/letstryhub/bpmnSample.html
+- **DMN Editor (latest release):** https://guili244540.github.io/letstryhub/dmn
+- **DMN Sample viewer:** https://guili244540.github.io/letstryhub/dmn/dmnSample.html
 
 ## Key Features
 
