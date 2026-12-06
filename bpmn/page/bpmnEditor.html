@@ -73374,7 +73374,7 @@ var BpmnJsExtras=(function(k){"use strict";const G=Object.prototype.toString,re=
       <bpmn:outgoing>Flow_2</bpmn:outgoing>
       <bpmn:errorEventDefinition id="ErrorEventDefinition_0ggy67f" />
     </bpmn:boundaryEvent>
-    <bpmn:businessRuleTask id="Task_InspectTire" ehub:comment="Business Rule Task  Diagnoses the root cause of the vehicle issue following the stop and evaluates whether self-repair is possible under safety guidelines prior to the DIY decision gateway." ehub:input="Driver list of issues he thinks he can fix by himself." ehub:output="Vehicle  status" name="Assess Damage &#38; Repair Feasibility">
+    <bpmn:businessRuleTask id="Task_InspectTire" ehub:url="https://guili244540.github.io/letstryhub/dmn/dmnSample.html" ehub:comment="Business Rule Task  Diagnoses the root cause of the vehicle issue following the stop and evaluates whether self-repair is possible under safety guidelines prior to the DIY decision gateway." ehub:input="Damage Nature and Severity." ehub:output="Is this fixable on site by the driver: true or false." name="Evaluate Repair Feasibility">
       <bpmn:incoming>Flow_5</bpmn:incoming>
       <bpmn:outgoing>Flow_6</bpmn:outgoing>
     </bpmn:businessRuleTask>
@@ -73538,6 +73538,7 @@ var BpmnJsExtras=(function(k){"use strict";const G=Object.prototype.toString,re=
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1tqcq64_di" bpmnElement="Task_InspectTire">
         <dc:Bounds x="650" y="200" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1xgnmtu_di" bpmnElement="Event_1rew7ey">
         <dc:Bounds x="322" y="262" width="36" height="36" />
