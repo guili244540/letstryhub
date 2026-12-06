@@ -2,6 +2,10 @@
 
 A lightweight, offline-capable toolkit built on [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) for creating, editing, and viewing BPMN 2.0 diagrams with external URL attachments, plus a parallel toolbar-only DMN editor/viewer built on [dmn-js](https://github.com/bpmn-io/dmn-js) under `dmn/` (clean, open, save, save as, export page, download standalone editor — no element-level features: no links, comments, popups, markers, zoom strip or properties panel). The DMN toolkit landed via [archive/EVOLUTION261205.md](archive/EVOLUTION261205.md).
 
+> **Plan in progress:** linking BPMN business rule tasks to their related
+> DMN decision (dedicated `ehub:dmn` attribute + decision reference opened
+> by the DMN viewer) — see [EVOLUTION.md](EVOLUTION.md). No code yet.
+
 ## Live Demo
 
 The project is deployed on GitHub Pages and can be tried directly in the browser:
@@ -124,8 +128,9 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 │   │                          #   thin wrapper around export-template.js
 │   ├── standalone-extras.js   # source of the vendored lib/bpmn-js-extras.js
 │   └── ehub.json              # BPMN extension descriptor
-├── EVOLUTION.md               # current evolution plan (DMN editor/viewer, in
-│                              #   progress); completed plans in archive/
+├── EVOLUTION.md               # current evolution plan (business rule task →
+│                              #   DMN decision link, in progress); completed
+│                              #   plans in archive/
 ├── dist/                      # NOT in the repo: Vite production build output
 │                              #   from `npm run build` — disposable build
 │                              #   artifacts, git-ignored (see below)
