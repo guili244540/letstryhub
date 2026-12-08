@@ -16,15 +16,18 @@ import dmnBoxedExpressionCss from '/dmn/page/lib/dmn-js-boxed-expression.css?raw
 import dmnBoxedExpressionControlsCss from '/dmn/page/lib/dmn-js-boxed-expression-controls.css?raw';
 import dmnFontCss from '/dmn/page/lib/dmn-font/css/dmn-embedded.css?raw';
 import pageStyleJs from '/bpmn/src/page-style.js?raw';
+import dmnDecisionRefJs from '/dmn/src/dmn-decision-ref.js?raw';
 import faviconSvg from '/bpmn/src/flowchart.svg?raw';
 
 import { buildStandaloneViewerPage } from '/bpmn/src/export-template.js';
 import { toPlainModule } from '/bpmn/src/plain-module.js';
 
-// The page style is the only shared module exported pages carry (single
-// source: bpmn/src/page-style.js, same assembly as bpmn/src/export-page.js).
+// The page style and the decision-reference helper are the shared modules
+// exported pages carry (single sources: bpmn/src/page-style.js and
+// dmn/src/dmn-decision-ref.js, same assembly as scripts/inline-lib.mjs).
 const modules = {
-  style: toPlainModule([{ name: 'bpmn/src/page-style.js', content: pageStyleJs }])
+  style: toPlainModule([{ name: 'bpmn/src/page-style.js', content: pageStyleJs }]),
+  decisionRef: toPlainModule([{ name: 'dmn/src/dmn-decision-ref.js', content: dmnDecisionRefJs }])
 };
 
 export function buildDmnViewerPage({ title, xml }) {
@@ -52,7 +55,7 @@ export function buildDmnViewerPage({ title, xml }) {
       dataId: 'dmn-data',
       kind: 'DMN',
       setup: '',
-      onImported: "                viewer.getActiveViewer().get('canvas').zoom('fit-viewport');"
+      onImported: "                viewer.getActiveViewer().get('canvas').zoom('fit-viewport');\n                focusDmnDecisionFromUrl(viewer);"
     }
   });
 }

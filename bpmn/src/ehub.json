@@ -61,6 +61,11 @@
           "name": "implementationTargetMethod",
           "isAttr": true,
           "type": "String"
+        },
+        {
+          "name": "dmn",
+          "isAttr": true,
+          "type": "String"
         }
       ]
     }

@@ -8,7 +8,7 @@
 // #properties-panel-module marker block refilled by bpmn/scripts/inline-lib.mjs.
 // The links.js import below is stripped there; the helpers are provided by
 // the #links-module block that runs before this one.
-import { getElementUrl, getElementUrlText, getElementComment, getElementText } from './links.js';
+import { getElementUrl, getElementUrlText, getElementComment, getElementText, getElementDmn, isBusinessRuleTask } from './links.js';
 
 const TEXT_FIELDS = [
   { attr: 'ehub:input', label: 'Input', placeholder: 'Input\u2026' },
@@ -95,6 +95,20 @@ export function setupPropertiesPanel(modeler, panelEl) {
   commentInput.placeholder = 'Type a comment\u2026';
   commentInput.style.width = '100%';
 
+  // DMN decision link: only meaningful on bpmn:businessRuleTask elements,
+  // so the field is shown for those only (links.js gates the attribute the
+  // same way, on every surface).
+  const dmnLabel = document.createElement('label');
+  dmnLabel.textContent = 'DMN decision url';
+  dmnLabel.htmlFor = 'dmn-input';
+
+  const dmnInput = document.createElement('input');
+  dmnInput.type = 'url';
+  dmnInput.id = 'dmn-input';
+  dmnInput.maxLength = 1000;
+  dmnInput.placeholder = 'https://example.org/dmn/dmnSample.html#decision=<id>';
+  dmnInput.style.width = '100%';
+
   [...TEXT_FIELDS, ...IMPLEMENTATION_FIELDS].forEach(makeField);
 
   panelEl.append(
@@ -105,7 +119,9 @@ export function setupPropertiesPanel(modeler, panelEl) {
     linkTextLabel,
     linkTextInput,
     commentLabel,
-    commentInput
+    commentInput,
+    dmnLabel,
+    dmnInput
   );
   for (const field of TEXT_FIELDS) {
     panelEl.append(field.labelEl, field.inputEl);
@@ -121,6 +137,8 @@ export function setupPropertiesPanel(modeler, panelEl) {
   linkTextInput.style.display = 'none';
   commentLabel.style.display = 'none';
   commentInput.style.display = 'none';
+  dmnLabel.style.display = 'none';
+  dmnInput.style.display = 'none';
   noneSelected.style.display = 'block';
 
   let current = null;
@@ -145,6 +163,11 @@ export function setupPropertiesPanel(modeler, panelEl) {
     modeling.updateProperties(current, { 'ehub:comment': commentInput.value || undefined });
   });
 
+  dmnInput.addEventListener('change', () => {
+    if (!current) return;
+    modeling.updateProperties(current, { 'ehub:dmn': dmnInput.value || undefined });
+  });
+
   function render() {
     if (current) {
       noneSelected.style.display = 'none';
@@ -157,6 +180,10 @@ export function setupPropertiesPanel(modeler, panelEl) {
       commentLabel.style.display = 'block';
       commentInput.style.display = 'block';
       commentInput.value = getElementComment(current) || '';
+      const isBrt = isBusinessRuleTask(current);
+      dmnLabel.style.display = isBrt ? 'block' : 'none';
+      dmnInput.style.display = isBrt ? 'block' : 'none';
+      dmnInput.value = getElementDmn(current) || '';
       implHeading.style.display = 'block';
       for (const field of [...TEXT_FIELDS, ...IMPLEMENTATION_FIELDS]) {
         field.labelEl.style.display = 'block';
@@ -171,6 +198,8 @@ export function setupPropertiesPanel(modeler, panelEl) {
       linkTextInput.style.display = 'none';
       commentLabel.style.display = 'none';
       commentInput.style.display = 'none';
+      dmnLabel.style.display = 'none';
+      dmnInput.style.display = 'none';
       implHeading.style.display = 'none';
       for (const field of [...TEXT_FIELDS, ...IMPLEMENTATION_FIELDS]) {
         field.labelEl.style.display = 'none';

@@ -173,11 +173,16 @@ const BPMN_EDITOR_MODULE_BLOCKS = [
 const BPMN_VIEWER_MODULES = { style: styleModule, popup: popupModule, links: linksModule, zoom: zoomModule };
 
 // DMN is toolbar-only (EVOLUTION.md rule 3): its pages carry the shared page
-// style only — no popup, links, zoom or properties-panel modules.
+// style only — no popup, links, zoom or properties-panel modules. The one
+// exception is the decision-reference helper (dmn/src/dmn-decision-ref.js):
+// the editor page carries its block only so the export can forward it, and
+// the DMN viewer pages embed it so a linked decision gets focused on load.
+const dmnDecisionRefModule = readPlainModule('dmn/src/dmn-decision-ref.js');
 const DMN_EDITOR_MODULE_BLOCKS = [
-  { id: 'page-style-module', source: styleModule }
+  { id: 'page-style-module', source: styleModule },
+  { id: 'dmn-decision-ref-module', source: dmnDecisionRefModule }
 ];
-const DMN_VIEWER_MODULES = { style: styleModule };
+const DMN_VIEWER_MODULES = { style: styleModule, decisionRef: dmnDecisionRefModule };
 
 // Per-surface configuration: where the vendored lib lives, which source page
 // is synced/generated, which sample diagram is embedded, which viewer library
@@ -227,7 +232,7 @@ const surfaces = [
       dataId: 'dmn-data',
       kind: 'DMN',
       setup: '',
-      onImported: "                viewer.getActiveViewer().get('canvas').zoom('fit-viewport');"
+      onImported: "                viewer.getActiveViewer().get('canvas').zoom('fit-viewport');\n                focusDmnDecisionFromUrl(viewer);"
     }
   }
 ];

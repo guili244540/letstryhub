@@ -2,10 +2,6 @@
 
 A lightweight, offline-capable toolkit built on [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) for creating, editing, and viewing BPMN 2.0 diagrams with external URL attachments, plus a parallel toolbar-only DMN editor/viewer built on [dmn-js](https://github.com/bpmn-io/dmn-js) under `dmn/` (clean, open, save, save as, export page, download standalone editor — no element-level features: no links, comments, popups, markers, zoom strip or properties panel). The DMN toolkit landed via [archive/EVOLUTION261205.md](archive/EVOLUTION261205.md).
 
-> **Plan in progress:** linking BPMN business rule tasks to their related
-> DMN decision (dedicated `ehub:dmn` attribute + decision reference opened
-> by the DMN viewer) — see [EVOLUTION.md](EVOLUTION.md). No code yet.
-
 ## Live Demo
 
 The project is deployed on GitHub Pages and can be tried directly in the browser:
@@ -19,7 +15,8 @@ The project is deployed on GitHub Pages and can be tried directly in the browser
 
 | Feature | Description | 
 | ----- | ----- | 
-| **External Links, Comments and other properties on Elements** | Attach web URLs, comments and other properties to any BPMN element (`ehub:url`, `ehub:comment`, ...). These additional properties are saved directly inside the `.bpmn` XML file. They persist across saves and reloads. They remain compatible with other standard BPMN tools. | 
+| **External Links, Comments and other properties on Elements** | Attach web URLs, comments and other properties to any BPMN element (`ehub:url`, `ehub:comment`, ...). These additional properties are saved directly inside the `.bpmn` XML file. They persist across saves and reloads. They remain compatible with other standard BPMN tools. |
+| **Business Rule Task to DMN Decision link** | A `bpmn:businessRuleTask` can carry a dedicated `ehub:dmn` attribute (DMN page URL, optionally with a `#decision=<id>` suffix). The click popup then shows an "Open DMN decision" action (editable in the editor's properties panel), and the DMN viewer selects and centers the referenced decision on load. The generic `ehub:url` link keeps working on every element type. |
 | **Standalone Offline Export** | Export diagrams into a single, fully self-contained HTML file with embedded viewer styles and libraries. Works without a web server. The exported page (`BpmnVieweryyyymmddhhmiss.html`, e.g. `BpmnViewer20261011090843.html`) is a read-only viewer: embedded diagram, click on an element to open its link, zoom strip bottom-right. The viewer library and styles are embedded in the file, so it works offline anywhere on its own. To share with someone: send the exported HTML file — no other files needed. | 
 | **Zero Server Dependency** | Open and run pages directly from your local file system (`file://`) or serve them via HTTP. | 
 
@@ -128,9 +125,8 @@ Once running, navigate to `http://localhost:8080` (or the port specified by the 
 │   │                          #   thin wrapper around export-template.js
 │   ├── standalone-extras.js   # source of the vendored lib/bpmn-js-extras.js
 │   └── ehub.json              # BPMN extension descriptor
-├── EVOLUTION.md               # current evolution plan (business rule task →
-│                              #   DMN decision link, in progress); completed
-│                              #   plans in archive/
+├── EVOLUTION.md               # current evolution plan (empty placeholder);
+│                              #   completed plans in archive/
 ├── dist/                      # NOT in the repo: Vite production build output
 │                              #   from `npm run build` — disposable build
 │                              #   artifacts, git-ignored (see below)
@@ -209,6 +205,15 @@ Upgrades only happen when this project decides to perform one.
 
 ## Changelog
 
+- **[archive/EVOLUTION261206.md](archive/EVOLUTION261206.md) — link BPMN business rule tasks to their DMN decision, complete**
+  (dedicated `ehub:dmn` attribute on `bpmn:businessRuleTask` in
+  `bpmn/src/ehub.json` + `bpmn/src/links.js`, "Open DMN decision" action in
+  the click popup (`bpmn/src/comments.js`), editor properties-panel field
+  (`bpmn/src/properties-panel.js`); the DMN viewer resolves a
+  `#decision=<id>`/`?decision=<id>` URL reference and selects/centers the
+  decision via the shared `dmn/src/dmn-decision-ref.js` on the Vite viewer,
+  `dmn/page/dmnSample.html` and exported DMN pages; `ehub:url` semantics
+  unchanged).
 - **[archive/EVOLUTION261205.md](archive/EVOLUTION261205.md) — DMN editor/viewer on dmn-js, complete**
   (`dmn.html`/`dmn-viewer.html` in the Vite app, `dmn/src/` sources,
   `dmn/page/dmnEditorOnLine.html` → generated `dmnEditor.html` and

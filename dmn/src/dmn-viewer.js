@@ -11,6 +11,7 @@ import 'dmn-js/dist/assets/dmn-font/css/dmn-embedded.css';
 import '/bpmn/src/page-style.js';
 
 import diagramXml from '/dmn/diagram/sample.dmn?raw';
+import { focusDmnDecisionFromUrl } from './dmn-decision-ref.js';
 
 // Read-only DMN sample viewer: a dmn-js NavigatedViewer importing the sample
 // XML. No popup, zoom strip or canvas markers (toolbar-only scope).
@@ -23,6 +24,7 @@ async function openDiagram(xml) {
   try {
     await viewer.importXML(xml);
     viewer.getActiveViewer().get('canvas').zoom('fit-viewport');
+    focusDmnDecisionFromUrl(viewer);
     statusEl.textContent = 'Diagram loaded.';
   } catch (err) {
     statusEl.textContent = 'Failed to load diagram: ' + err.message;

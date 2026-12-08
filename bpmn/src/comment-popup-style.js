@@ -64,6 +64,19 @@ export const COMMENT_POPUP_CSS = `
   color: #0d47a1;
 }
 
+#comment-popup #comment-popup-dmn {
+  display: block;
+  color: #2e7d32;
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-all;
+  margin-bottom: 0.35rem;
+}
+
+#comment-popup #comment-popup-dmn:hover {
+  color: #1b5e20;
+}
+
 #comment-popup #comment-popup-text {
   white-space: pre-wrap;
 }

@@ -20,6 +20,20 @@ export function getElementComment(element) {
   return getElementText(element, 'ehub:comment');
 }
 
+// The ehub:dmn attribute links a business rule task to its DMN decision
+// (DMN page URL, optionally with a #decision=<id> or ?decision=<id>
+// suffix). It is only interpreted on bpmn:businessRuleTask elements; on
+// any other element type it stays inert (stored in the XML if set, but
+// never surfaced in the popup, the panel or the markers).
+export function isBusinessRuleTask(element) {
+  return !!element && element.type === 'bpmn:BusinessRuleTask';
+}
+
+export function getElementDmn(element) {
+  if (!isBusinessRuleTask(element)) return null;
+  return getElementText(element, 'ehub:dmn');
+}
+
 // Fields shown in the click popup after the comment, in display order.
 export const POPUP_FIELDS = [
   { attr: 'ehub:input', label: 'Input' },
@@ -53,7 +67,7 @@ export function buildPopupText(element) {
       .map((entry) => '  ' + entry.field.label + ':\n    ' + entry.value)
       .join('\n'));
   }
-  return { url: getElementUrl(element), urlText: getElementUrlText(element), text: parts.join('\n\n') };
+  return { url: getElementUrl(element), urlText: getElementUrlText(element), dmn: getElementDmn(element), text: parts.join('\n\n') };
 }
 
 // Flat variant of the popup text used by the standalone surfaces: like
@@ -73,11 +87,15 @@ export function buildFlatPopupText(element, implPrefix = '') {
     const value = getElementText(element, field.attr);
     if (value) parts.push(label + ':\n' + value);
   }
-  return { url: getElementUrl(element), urlText: getElementUrlText(element), text: parts.join('\n\n') };
+  return { url: getElementUrl(element), urlText: getElementUrlText(element), dmn: getElementDmn(element), text: parts.join('\n\n') };
 }
 
 export function isUrlElement(element) {
   return !!getElementUrl(element);
+}
+
+export function isDmnElement(element) {
+  return !!getElementDmn(element);
 }
 
 // Attributes shown as text in the popup (everything except the link,
@@ -91,7 +109,7 @@ const POPUP_TEXT_ATTRS = [ 'ehub:comment',
 // appears for such elements.
 export function hasEhubContent(element) {
   if (!element) return false;
-  return isUrlElement(element) ||
+  return isUrlElement(element) || isDmnElement(element) ||
     POPUP_TEXT_ATTRS.some((attr) => !!getElementText(element, attr));
 }
 
@@ -104,7 +122,8 @@ export function hasEhubContent(element) {
 export function updateContentMarkers(canvas, element) {
   if (!element || element.labelTarget || !element.businessObject) return;
   const hasLink = isUrlElement(element);
-  const hasComment = POPUP_TEXT_ATTRS.some((attr) => !!getElementText(element, attr));
+  const hasComment = isDmnElement(element) ||
+    POPUP_TEXT_ATTRS.some((attr) => !!getElementText(element, attr));
   canvas[hasLink ? 'addMarker' : 'removeMarker'](element, 'has-link');
   canvas[hasComment ? 'addMarker' : 'removeMarker'](element, 'has-comment');
 }

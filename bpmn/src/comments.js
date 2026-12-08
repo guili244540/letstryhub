@@ -44,7 +44,7 @@ export function setupCommentPopup(eventBus, buildPopupText, hasContent) {
 
   document.body.appendChild(popup);
 
-  function show(x, y, { url, urlText, text }) {
+  function show(x, y, { url, urlText, dmn, text }) {
     content.textContent = '';
     if (url) {
       const link = document.createElement('a');
@@ -54,6 +54,15 @@ export function setupCommentPopup(eventBus, buildPopupText, hasContent) {
       link.rel = 'noopener';
       link.textContent = urlText || url;
       content.appendChild(link);
+    }
+    if (dmn) {
+      const dmnLink = document.createElement('a');
+      dmnLink.id = 'comment-popup-dmn';
+      dmnLink.href = dmn;
+      dmnLink.target = '_blank';
+      dmnLink.rel = 'noopener';
+      dmnLink.textContent = 'Open DMN decision';
+      content.appendChild(dmnLink);
     }
     if (text) {
       const body = document.createElement('div');

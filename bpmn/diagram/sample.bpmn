@@ -172,7 +172,7 @@
       <bpmn:outgoing>Flow_2</bpmn:outgoing>
       <bpmn:errorEventDefinition id="ErrorEventDefinition_0ggy67f" />
     </bpmn:boundaryEvent>
-    <bpmn:businessRuleTask id="Task_InspectTire" ehub:url="https://guili244540.github.io/letstryhub/dmn/dmnSample.html" ehub:comment="Business Rule Task  Diagnoses the root cause of the vehicle issue following the stop and evaluates whether self-repair is possible under safety guidelines prior to the DIY decision gateway." ehub:input="Damage Nature and Severity." ehub:output="Is this fixable on site by the driver: true or false." name="Evaluate Repair Feasibility">
+    <bpmn:businessRuleTask id="Task_InspectTire" ehub:dmn="https://guili244540.github.io/letstryhub/dmn/dmnSample.html#decision=decision_16drah0" ehub:comment="Business Rule Task  Diagnoses the root cause of the vehicle issue following the stop and evaluates whether self-repair is possible under safety guidelines prior to the DIY decision gateway." ehub:input="Damage Nature and Severity." ehub:output="Is this fixable on site by the driver: true or false." name="Evaluate Repair Feasibility">
       <bpmn:incoming>Flow_5</bpmn:incoming>
       <bpmn:outgoing>Flow_6</bpmn:outgoing>
     </bpmn:businessRuleTask>
